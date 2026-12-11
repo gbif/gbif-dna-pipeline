@@ -61,6 +61,8 @@
     <module>gbif-dna-core</module>
     <module>gbif-dna-spark-udf</module>
     <module>gbif-dna-spark</module>
+    <module>gbif-dna-spark-hbase</module>
+    <module>gbif-dna-ws</module>
   </modules>
 
   <properties>
@@ -88,6 +90,14 @@
     <spark.version>3.5.1</spark.version>
     <scala.tools.version>2.12</scala.tools.version>
     <scala.library.version>2.12.18</scala.library.version>
+    <iceberg.version>1.6.1</iceberg.version>
+
+    <!-- HBase / Hadoop (aligned with gbif-spark-batch and maps) -->
+    <hadoop.version>3.3.5</hadoop.version>
+    <hbase.version>2.6.0-hadoop3</hbase.version>
+
+    <!-- Web services (aligned with gbif/maps vectortile-server) -->
+    <spring-boot.version>3.5.7</spring-boot.version>
 
     <!-- JUnit 5 for unit testing -->
     <junit-jupiter.version>5.12.2</junit-jupiter.version>
@@ -196,6 +206,95 @@
         <artifactId>scala-library</artifactId>
         <version>${scala.library.version}</version>
         <scope>provided</scope>
+      </dependency>
+
+      <dependency>
+        <groupId>org.apache.iceberg</groupId>
+        <artifactId>iceberg-spark-runtime-3.5_${scala.tools.version}</artifactId>
+        <version>${iceberg.version}</version>
+      </dependency>
+
+      <!-- HBase: exclusions mirror gbif-spark-batch, which runs on the same Spark/K8s stack -->
+      <dependency>
+        <groupId>org.apache.hbase</groupId>
+        <artifactId>hbase-client</artifactId>
+        <version>${hbase.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>org.apache.hadoop</groupId>
+            <artifactId>*</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>io.netty</groupId>
+            <artifactId>*</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.apache.hbase</groupId>
+            <artifactId>hbase-hadoop-compat</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.apache.hbase</groupId>
+            <artifactId>hbase-hadoop2-compat</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.hbase</groupId>
+        <artifactId>hbase-mapreduce</artifactId>
+        <version>${hbase.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>org.apache.hadoop</groupId>
+            <artifactId>hadoop-mapreduce-client-core</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.apache.hadoop</groupId>
+            <artifactId>hadoop-hdfs-client</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.hbase</groupId>
+        <artifactId>hbase-server</artifactId>
+        <version>${hbase.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>org.apache.hadoop</groupId>
+            <artifactId>*</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.mortbay.jetty</groupId>
+            <artifactId>*</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>io.netty</groupId>
+            <artifactId>*</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.codehaus.jackson</groupId>
+            <artifactId>jackson-core-asl</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.codehaus.jackson</groupId>
+            <artifactId>jackson-mapper-asl</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.codehaus.jackson</groupId>
+            <artifactId>jackson-jaxrs</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.hadoop</groupId>
+        <artifactId>hadoop-client</artifactId>
+        <version>${hadoop.version}</version>
+        <scope>provided</scope>
+        <exclusions>
+          <exclusion>
+            <groupId>org.codehaus.jackson</groupId>
+            <artifactId>jackson-mapper-asl</artifactId>
+          </exclusion>
+        </exclusions>
       </dependency>
 
       <!-- Junit 5 for unit testing -->

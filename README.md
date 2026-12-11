@@ -9,6 +9,7 @@ A Spark-based pipeline for processing and cleaning DNA/RNA sequences, with suppo
 | `gbif-dna-core` | Core sequence processing library |
 | `gbif-dna-spark-udf` | Spark SQL UDFs for sequence processing and vocabulary lookup |
 | `gbif-dna-spark` | Spark jobs for batch processing |
+| `gbif-dna-spark-hbase` | Spark jobs exporting results to salted HBase tables via HFile bulk load |
 
 ## Quick Start
 
@@ -93,6 +94,92 @@ spark-submit \
   --source-column v_targetgene \
   --result-column targetgene
 ```
+
+### VsearchHitsHBaseJob (`gbif-dna-spark-hbase`)
+
+Exports the vsearch hits Iceberg table (written by `org.gbif.vsearch.VsearchJob` in
+[gbif-spark-batch](https://github.com/gbif/gbif-spark-batch)) to HBase, one row per sequence keyed by a salted
+`nucleotideSequenceID`. It writes HFiles and bulk loads them, as gbif/maps does, instead of issuing puts.
+
+```bash
+spark-submit \
+  --class org.gbif.dna.spark.hbase.VsearchHitsHBaseJob \
+  gbif-dna-spark-hbase-<version>.jar \
+  --source-table iceberg.test.tim_sequence_taxonomy_hits \
+  --hbase-table dna_vsearch_hits \
+  --hfile-dir hdfs:///tmp/dna_vsearch_hits_hfiles --overwrite-hfile-dir
+```
+
+Steps: create the table if missing (pre-split into `--salt-modulus` regions) → read one `udbVersion` → group
+hits per sequence → repartition by salt (one partition per region) and sort → write HFiles → bulk load.
+
+| arg | default |
+|---|---|
+| `--source-table` | required unless `--skip-generate`. The Iceberg catalog comes from Spark conf (e.g. `spark.sql.catalog.iceberg`) |
+| `--hbase-table` | required |
+| `--hfile-dir` | required. Fails if it exists, unless `--overwrite-hfile-dir` |
+| `--udb-version` | the `udbVersion` with the most recent `runTs` |
+| `--salt-modulus` | `100`. Salt buckets, and regions of a new table. Keep it equal to the region count of an existing table |
+| `--truncate` | off. Truncate (keeping splits) before loading, to drop sequences no longer in the source. The table is empty until the load finishes |
+| `--hfile-owner` | none. e.g. `hbase:hbase` to chown the HFiles before loading, if HBase cannot move them otherwise |
+| `--skip-generate` / `--skip-load` | run the bulk load or the HFile generation as separate steps |
+
+On Kubernetes it runs as a Stackable `SparkApplication`, like the vsearch job:
+`gbif-dna-spark-hbase/k8s/vsearch-hbase/run-test.sh` (or `run-prod.sh`) builds the shaded jar, copies it to
+`hdfs:///tmp/gbif-dna-spark-hbase.jar` and (re)applies `manifest-test.yaml` (or `manifest-prod.yaml`). Job
+arguments go in the manifest's `args` list.
+
+HBase is configured from `hbase-site.xml` on the driver/executor classpath (the manifests mount it from the
+`gbif-hbase` configmap into `/etc/hadoop/conf/`). From another Spark job, use
+`VsearchHitsHBaseExporter.builder()...build().run()` (or `generateHFiles()` / `bulkLoad()` separately).
+
+Table layout (column family `h`, values UTF-8 strings):
+
+| | |
+|---|---|
+| row key | `<salt>:<nucleotideSequenceID>`, salt = `(id.hashCode() & 0xfffffff) % modulus` zero padded to the digits of `modulus - 1` (`ModulusSalt`, same scheme as gbif/maps). For modulus 100: `07:3f2a...` |
+| `h:hits` | JSON array of hits ordered by `hitRank`, with every non-run column of the source (`hitRank`, `target`, `identity`, alignment stats, reference header fields). Null fields are omitted. `[]` when vsearch found no hit |
+| `h:hitCount` | number of hits |
+| `h:udbVersion`, `h:vsearchVersion`, `h:runTs` | provenance; `runTs` is ISO-8601 |
+
+The table is created by the job if missing. To create it by hand, choose the salt modulus, or reload or replace
+it, see [gbif-dna-spark-hbase/README.md](gbif-dna-spark-hbase/README.md#the-hbase-table).
+
+## Sequence lookup service (`gbif-dna-ws`)
+
+Spring Boot service that cleans a submitted sequence with `SequenceProcessor` (same defaults as the pipeline),
+hashes it into its `nucleotideSequenceID` and reads its vsearch hits from the HBase table written by
+`VsearchHitsHBaseJob`. The row key salt and column names come from `gbif-dna-core` (`ModulusSalt`,
+`VsearchHitsTable`), so writer and reader cannot drift apart.
+
+| endpoint | |
+|---|---|
+| `POST /sequence/lookup` | body: plain text sequence (a leading FASTA header is ignored) or JSON `{"sequence": "..."}` |
+| `GET /sequence/lookup?sequence=...` | same, for short sequences |
+| `POST /sequence/lookup/batch` | JSON array of sequences (max `dna.maxBatchSize`, default 1000), one HBase multi-get |
+| `GET /sequence/{nucleotideSequenceID}` | hits for a known id; 404 if absent |
+| `/actuator/health/liveness`, `/actuator/health/readiness` | readiness includes HBase |
+
+A lookup returns `nucleotideSequenceID`, `found`, the cleaning result and metrics (`processing`) and, when found,
+`hits` (`hitCount`, `udbVersion`, `vsearchVersion`, `runTs` and the hits JSON array). HBase being unreachable
+returns 503.
+
+```bash
+java -jar gbif-dna-ws/target/gbif-dna-ws-<version>.jar \
+  --dna.hbase.zookeeperQuorum=zk1:2181,zk2:2181 \
+  --dna.hbase.vsearchHitsTable=prod_dna_vsearch_hits \
+  --dna.hbase.saltModulus=100
+```
+
+Run it on Java 17 or 21: the HBase client fails on JDK 24+. Settings are in
+`gbif-dna-ws/src/main/resources/application.yml`, including HBase client timeouts (`dna.hbase.client`).
+
+## CI
+
+Like occurrence and maps: branch and PR builds get a branch-qualified version (`1.4-MY-BRANCH-SNAPSHOT`,
+workspace only), and every build deploys its artifacts to Nexus and pushes `docker.gbif.org/<module>:<version>`
+images for `gbif-dna-spark`, `gbif-dna-spark-hbase` and `gbif-dna-ws` (`build/docker-build.sh`). Releases run only
+from `main` and also move the `latest` tag.
 
 ## Sequence Processing Pipeline
 

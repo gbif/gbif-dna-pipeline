@@ -1,5 +1,8 @@
 @Library('gbif-common-jenkins-pipelines') _
 
+// Modules with a Docker image (see build/docker-build.sh and <module>/docker/Dockerfile)
+def DOCKER_MODULES = ['gbif-dna-spark', 'gbif-dna-spark-hbase', 'gbif-dna-ws']
+
 pipeline {
   agent any
   tools {
@@ -23,77 +26,147 @@ pipeline {
     booleanParam(name: 'DRY_RUN_RELEASE', defaultValue: false, description: 'Dry Run Maven release')
   }
   environment {
-    JETTY_PORT = utils.getPort()
+    POM_VERSION = readMavenPom().getVersion()
   }
   stages {
 
-    stage('Maven build') {
-       when {
+    stage('Validate') {
+      when {
         allOf {
-          not { expression { params.RELEASE } };
+          expression { params.RELEASE }
+          not { branch 'main' }
         }
+      }
+      steps {
+        script {
+          error('Releases are only allowed from the main branch.')
+        }
+      }
+    }
+
+    stage('Setup') {
+      when {
+        not { expression { params.RELEASE } }
+      }
+      steps {
+        script {
+          // Branch and PR builds (e.g. BRANCH_NAME=feature/x or PR-12) get a branch-qualified version, workspace
+          // only and never committed, so their artifacts and images don't overwrite the dev snapshots:
+          // 1.4-SNAPSHOT -> 1.4-FEATURE-X-SNAPSHOT. dev and main keep the version as checked in.
+          if (env.BRANCH_NAME && env.BRANCH_NAME != 'dev' && env.BRANCH_NAME != 'main') {
+            def suffix = env.BRANCH_NAME.replaceAll('[^a-zA-Z0-9.-]', '-').toUpperCase()
+            sh """
+              BASE_VERSION=\$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout | sed 's/-SNAPSHOT//')
+              mvn -B versions:set -DnewVersion=\${BASE_VERSION}-${suffix}-SNAPSHOT -DgenerateBackupPoms=false -DprocessAllModules=true
+            """
+          }
+          env.VERSION = sh(returnStdout: true, script: 'mvn help:evaluate -Dexpression=project.version -q -DforceStdout').trim()
+          echo "Building version ${env.VERSION}"
+        }
+      }
+    }
+
+    stage('Maven build and deploy') {
+      when {
+        not { expression { params.RELEASE } }
       }
       steps {
         withMaven(
             globalMavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.GlobalMavenSettingsConfig1387378707709',
             mavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.MavenSettingsConfig1396361652540',
             traceability: true) {
-                sh '''
-                   mvn -B -U clean package dependency:analyze
-                  '''
+                script {
+                  if (env.CHANGE_FORK != null) {
+                    // PRs from forks run untrusted code: build and test only, no Nexus deploy
+                    sh 'mvn -B -U clean verify dependency:analyze'
+                  } else {
+                    // every branch and same-repo PR deploys its own (branch-qualified) snapshot
+                    sh 'mvn -B -U clean deploy dependency:analyze'
+                  }
+                }
               }
       }
     }
-    stage('Snapshot to nexus') {
-        when {
-            allOf {
-                not { expression { params.RELEASE } };
-                anyOf {
-                    branch 'dev';
-                }
-            }
-        }
-        steps {
-            withMaven (
-                globalMavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.GlobalMavenSettingsConfig1387378707709',
-                mavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.MavenSettingsConfig1396361652540',
-                traceability: true){
-                    sh 'mvn -B -DskipTests deploy'
-                }
-        }
-    }
-    stage('Maven release') {
+
+    stage('Build and push Docker images') {
       when {
-          allOf {
-              expression { params.RELEASE };
-              branch 'main';
-          }
-      }
-      environment {
-          RELEASE_ARGS = utils.createReleaseArgs(params.RELEASE_VERSION, params.DEVELOPMENT_VERSION, params.DRY_RUN_RELEASE)
+        allOf {
+          not { expression { params.RELEASE } }
+          // no registry push for untrusted fork PRs
+          expression { env.CHANGE_FORK == null }
+        }
       }
       steps {
-          withMaven(
-            globalMavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.GlobalMavenSettingsConfig1387378707709',
-            mavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.MavenSettingsConfig1396361652540',
-            traceability: true) {
-              git(
-                  url: 'https://github.com/gbif/gbif-dna-pipeline.git',
-                  branch: 'main'
-              )
-              sh '''
-                mvn -B -Dresume=false release:prepare release:perform $RELEASE_ARGS
-                '''
+        script {
+          DOCKER_MODULES.each { module ->
+            // values passed as env vars, not interpolated into the shell command
+            withEnv(["DOCKER_MODULE=${module}"]) {
+              sh 'build/docker-build.sh "$DOCKER_MODULE" false "$VERSION"'
             }
+          }
+        }
+      }
+    }
+
+    stage('Maven release') {
+      when {
+        allOf {
+          expression { params.RELEASE };
+          branch 'main';
+        }
+      }
+      environment {
+        RELEASE_ARGS = utils.createReleaseArgs(params.RELEASE_VERSION, params.DEVELOPMENT_VERSION, params.DRY_RUN_RELEASE)
+      }
+      steps {
+        withMaven(
+          globalMavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.GlobalMavenSettingsConfig1387378707709',
+          mavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.MavenSettingsConfig1396361652540',
+          traceability: true) {
+            git(
+                url: 'https://github.com/gbif/gbif-dna-pipeline.git',
+                branch: 'main'
+            )
+            sh '''
+              mvn -B -Dresume=false release:prepare release:perform $RELEASE_ARGS
+              '''
+          }
+      }
+    }
+
+    stage('Docker release') {
+      when {
+        allOf {
+          expression { params.RELEASE };
+          not { expression { params.DRY_RUN_RELEASE } };
+          branch 'main';
+        }
+      }
+      environment {
+        VERSION = utils.getReleaseVersion(params.RELEASE_VERSION, POM_VERSION)
+      }
+      steps {
+        script {
+          // release:prepare ran "clean verify" at the release version, leaving the release jars in <module>/target
+          DOCKER_MODULES.each { module ->
+            withEnv(["DOCKER_MODULE=${module}"]) {
+              sh 'build/docker-build.sh "$DOCKER_MODULE" true "$VERSION"'
+            }
+          }
+        }
       }
     }
   }
-    post {
-      success {
-        echo 'Pipeline executed successfully!'
-      }
-      failure {
-        echo 'Pipeline execution failed!'
+
+  post {
+    success {
+      echo 'Pipeline executed successfully!'
+    }
+    failure {
+      echo 'Pipeline execution failed!'
+    }
+    cleanup {
+      deleteDir()
     }
   }
 }

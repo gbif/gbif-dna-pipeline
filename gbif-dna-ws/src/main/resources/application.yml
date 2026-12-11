@@ -1,0 +1,51 @@
+dna:
+  hbase:
+    # Override per environment, e.g. DNA_HBASE_ZOOKEEPERQUORUM=zk1:2181,zk2:2181
+    zookeeperQuorum: localhost:2181
+    znodeParent:
+    # Written by VsearchHitsHBaseJob (gbif-dna-spark-hbase, k8s/vsearch-hbase/manifest-*.yaml)
+    vsearchHitsTable: test_dna_vsearch_hits
+    # Must equal the job's --salt-modulus
+    saltModulus: 100
+    # Fail fast instead of the client defaults (retries for minutes); keys are HBase client settings.
+    # Quoted keys so the dots stay part of the key.
+    client:
+      "[hbase.client.retries.number]": "3"
+      "[hbase.client.pause]": "100"
+      "[hbase.rpc.timeout]": "5000"
+      "[hbase.client.operation.timeout]": "10000"
+      "[hbase.client.meta.operation.timeout]": "10000"
+      "[zookeeper.recovery.retry]": "1"
+  maxBatchSize: 1000
+  # Bound per-request memory (cleaning copies the sequence several times)
+  maxSequenceLength: 200000
+  maxRequestSize: 5MB
+
+server:
+  port: 8080
+  compression:
+    enabled: true
+    mime-types: application/json
+
+spring:
+  application:
+    name: gbif-dna-ws
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # health only: metrics/env would expose internals on a public service
+        include: health
+  endpoint:
+    health:
+      # status only; details would leak HBase/ZooKeeper hosts and errors to anyone
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        # /actuator/health/liveness does not depend on HBase; readiness does
+        readiness:
+          include: readinessState,hbase

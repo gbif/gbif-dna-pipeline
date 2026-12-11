@@ -1,0 +1,13 @@
+# Runtime image for the Spring Boot service.
+# Java 17: the HBase client (Hadoop UserGroupInformation) fails on JDK 24+ (Subject.getSubject unsupported),
+# and docker.gbif.org/gbif/base-image defaults to Java 11.
+FROM eclipse-temurin:17-jre
+ARG JAR_FILE
+RUN groupadd --system gbif && useradd --system --gid gbif --uid 1000 --home /home/gbif --create-home gbif
+COPY --chown=1000:1000 "./target/${JAR_FILE}" /app/gbif-dna-ws.jar
+USER gbif
+WORKDIR /home/gbif
+EXPOSE 8080
+# Configure with env vars, e.g. DNA_HBASE_ZOOKEEPERQUORUM, DNA_HBASE_VSEARCHHITSTABLE, or a mounted application.yml
+# (SPRING_CONFIG_ADDITIONAL_LOCATION=/home/gbif/config/)
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/gbif-dna-ws.jar"]

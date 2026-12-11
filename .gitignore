@@ -26,6 +26,8 @@ target/
 /nbdist/
 /.nb-gradle/
 build/
+# CI scripts (Jenkinsfile)
+!/build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
