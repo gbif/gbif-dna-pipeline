@@ -37,6 +37,6 @@ public record DnaWsProperties(
       @NotBlank String zookeeperQuorum,
       String znodeParent,
       @NotBlank String vsearchHitsTable,
-      @Min(1) @DefaultValue("100") int saltModulus,
+      @Min(1) @DefaultValue("30") int saltModulus,
       Map<String, String> client) {}
 }
