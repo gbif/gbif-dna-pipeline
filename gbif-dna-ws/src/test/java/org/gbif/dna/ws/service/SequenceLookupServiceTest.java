@@ -89,4 +89,19 @@ class SequenceLookupServiceTest {
     assertTrue(r.get(1).found());
     assertNull(r.get(2).nucleotideSequenceID());
   }
+
+  @Test
+  void byIdsUsesOneMultiGetAndKeepsOrderAndDuplicates() {
+    String unknown = "0123456789abcdef0123456789abcdef";
+    List<LookupResponse> r = service.byIds(List.of(unknown, id, id));
+    assertEquals(1, store.multiGets);
+    assertEquals(3, r.size());
+    assertEquals(unknown, r.get(0).nucleotideSequenceID());
+    assertFalse(r.get(0).found());
+    assertNull(r.get(0).hits());
+    assertTrue(r.get(1).found());
+    assertTrue(r.get(2).found());
+    assertNull(r.get(1).processing());
+    assertEquals("udb1", r.get(1).hits().udbVersion());
+  }
 }

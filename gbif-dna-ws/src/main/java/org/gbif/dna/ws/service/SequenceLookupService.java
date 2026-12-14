@@ -57,6 +57,15 @@ public class SequenceLookupService {
     return store.get(nucleotideSequenceID);
   }
 
+  /**
+   * Looks up already known ids with a single multi-get; responses are in request order, one per id
+   * (duplicates included), with {@code found = false} for ids not in the table.
+   */
+  public List<LookupResponse> byIds(List<String> nucleotideSequenceIDs) {
+    Map<String, SequenceHits> hits = store.getAll(nucleotideSequenceIDs.stream().distinct().toList());
+    return nucleotideSequenceIDs.stream().map(id -> LookupResponse.ofId(id, hits.get(id))).toList();
+  }
+
   /** Drops a leading FASTA header line ({@code >id ...}), so a pasted FASTA record works. */
   static String stripFastaHeader(String sequence) {
     if (sequence == null) {
