@@ -102,6 +102,21 @@ class SequenceControllerTest {
   }
 
   @Test
+  void byIds() throws Exception {
+    mvc.perform(post("/sequence/batch").contentType(MediaType.APPLICATION_JSON).content("[\"" + ID + "\", \"0123456789abcdef0123456789abcdef\"]"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].nucleotideSequenceID").value(ID))
+        .andExpect(jsonPath("$[0].found").value(true))
+        .andExpect(jsonPath("$[0].processing").doesNotExist())
+        .andExpect(jsonPath("$[0].hits.udbVersion").value("udb1"))
+        .andExpect(jsonPath("$[1].found").value(false))
+        .andExpect(jsonPath("$[1].hits").doesNotExist());
+    mvc.perform(post("/sequence/batch").contentType(MediaType.APPLICATION_JSON).content("[]")).andExpect(status().isBadRequest());
+    mvc.perform(post("/sequence/batch").contentType(MediaType.APPLICATION_JSON).content("[\"" + ID + "\", \"NOT-AN-MD5\"]"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
   void badInput() throws Exception {
     mvc.perform(post("/sequence/lookup").contentType(MediaType.TEXT_PLAIN).content("   ")).andExpect(status().isBadRequest());
     mvc.perform(post("/sequence/lookup/batch").contentType(MediaType.APPLICATION_JSON).content("[]")).andExpect(status().isBadRequest());

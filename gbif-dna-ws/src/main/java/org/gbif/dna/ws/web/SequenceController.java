@@ -27,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
  *       or a FASTA record, or JSON {@code {"sequence": "..."}}): clean, hash and look up
  *   <li>{@code POST /sequence/lookup/batch} (JSON array of sequences): same, with one multi-get
  *   <li>{@code GET /sequence/{nucleotideSequenceID}}: hits for an already known id
+ *   <li>{@code POST /sequence/batch} (JSON array of ids): same for many ids, with one multi-get
  * </ul>
  */
 @RestController
@@ -77,14 +78,31 @@ public class SequenceController {
 
   @GetMapping("/{nucleotideSequenceID}")
   public SequenceHits byId(@PathVariable("nucleotideSequenceID") String nucleotideSequenceID) {
-    if (!MD5_HEX.matcher(nucleotideSequenceID).matches()) {
+    return service
+        .byId(requireId(nucleotideSequenceID))
+        .orElseThrow(
+            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sequence not found"));
+  }
+
+  @PostMapping(value = "/batch", consumes = MediaType.APPLICATION_JSON_VALUE)
+  public List<LookupResponse> byIds(@RequestBody List<String> nucleotideSequenceIDs) {
+    if (nucleotideSequenceIDs == null || nucleotideSequenceIDs.isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No nucleotideSequenceIDs given");
+    }
+    if (nucleotideSequenceIDs.size() > maxBatchSize) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "At most " + maxBatchSize + " nucleotideSequenceIDs per request");
+    }
+    nucleotideSequenceIDs.forEach(this::requireId);
+    return service.byIds(nucleotideSequenceIDs);
+  }
+
+  private String requireId(String nucleotideSequenceID) {
+    if (nucleotideSequenceID == null || !MD5_HEX.matcher(nucleotideSequenceID).matches()) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "nucleotideSequenceID must be 32 lowercase hex characters (MD5)");
     }
-    return service
-        .byId(nucleotideSequenceID)
-        .orElseThrow(
-            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sequence not found"));
+    return nucleotideSequenceID;
   }
 
   private String requireSequence(String sequence) {

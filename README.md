@@ -158,6 +158,7 @@ hashes it into its `nucleotideSequenceID` and reads its vsearch hits from the HB
 | `GET /sequence/lookup?sequence=...` | same, for short sequences |
 | `POST /sequence/lookup/batch` | JSON array of sequences (max `dna.maxBatchSize`, default 1000), one HBase multi-get |
 | `GET /sequence/{nucleotideSequenceID}` | hits for a known id; 404 if absent |
+| `POST /sequence/batch` | JSON array of nucleotideSequenceIDs (max `dna.maxBatchSize`), one HBase multi-get; one result per id in request order, `found: false` when absent |
 | `/actuator/health/liveness`, `/actuator/health/readiness` | readiness includes HBase |
 
 A lookup returns `nucleotideSequenceID`, `found`, the cleaning result and metrics (`processing`) and, when found,
