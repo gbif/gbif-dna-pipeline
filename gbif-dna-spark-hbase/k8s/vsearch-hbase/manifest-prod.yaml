@@ -39,9 +39,10 @@ spec:
     - "--hfile-dir"
     - "hdfs:///tmp/prod_dna_vsearch_hits_hfiles"
     - "--overwrite-hfile-dir"
+    # prod_dna_vsearch_hits was created with 30 regions (~11 GB each); keep the ws dna.hbase.saltModulus equal
     # Regions of a newly created table; must match the region count of an existing one
     - "--salt-modulus"
-    - "100"
+    - "30"
     # Drop sequences no longer in the source (table is empty until the load completes)
     #- "--truncate"
     # Uncomment if HBase cannot move the HFiles during the bulk load

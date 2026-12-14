@@ -36,7 +36,7 @@ only), the table is not created and must already exist.
 ### Option 2: create it by hand in the HBase shell
 
 Use this when the job's user cannot create tables, or to create the table ahead of time. This command creates the
-same table as the job, for modulus 100:
+same table as the job, for modulus 100 (the existing `prod_dna_vsearch_hits` was created with modulus 30, i.e. `(1..29)`):
 
 ```ruby
 create 'prod_dna_vsearch_hits',

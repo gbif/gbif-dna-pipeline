@@ -168,7 +168,7 @@ returns 503.
 java -jar gbif-dna-ws/target/gbif-dna-ws-<version>.jar \
   --dna.hbase.zookeeperQuorum=zk1:2181,zk2:2181 \
   --dna.hbase.vsearchHitsTable=prod_dna_vsearch_hits \
-  --dna.hbase.saltModulus=100
+  --dna.hbase.saltModulus=30
 ```
 
 Run it on Java 17 or 21: the HBase client fails on JDK 24+. Settings are in
