@@ -1,4 +1,4 @@
-package org.gbif.dna.ws.store;
+package org.gbif.dna.lookup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;

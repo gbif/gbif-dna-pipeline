@@ -1,8 +1,9 @@
 package org.gbif.dna.ws.config;
 
+import org.gbif.dna.lookup.SequenceLookup;
+
 import org.apache.hadoop.hbase.TableName;
 import org.apache.hadoop.hbase.client.Admin;
-import org.apache.hadoop.hbase.client.Connection;
 import org.springframework.boot.actuate.health.Health;
 import org.springframework.boot.actuate.health.HealthIndicator;
 import org.springframework.stereotype.Component;
@@ -11,17 +12,16 @@ import org.springframework.stereotype.Component;
 @Component("hbase")
 public class HBaseHealthIndicator implements HealthIndicator {
 
-  private final Connection connection;
-  private final TableName table;
+  private final SequenceLookup lookup;
 
-  public HBaseHealthIndicator(Connection connection, DnaWsProperties properties) {
-    this.connection = connection;
-    this.table = TableName.valueOf(properties.hbase().vsearchHitsTable());
+  public HBaseHealthIndicator(SequenceLookup lookup) {
+    this.lookup = lookup;
   }
 
   @Override
   public Health health() {
-    try (Admin admin = connection.getAdmin()) {
+    TableName table = lookup.table();
+    try (Admin admin = lookup.connection().getAdmin()) {
       if (!admin.tableExists(table)) {
         return Health.down().withDetail("table", table.getNameAsString()).withDetail("error", "missing").build();
       }

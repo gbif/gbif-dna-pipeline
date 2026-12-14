@@ -1,4 +1,4 @@
-package org.gbif.dna.ws.service;
+package org.gbif.dna.lookup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -6,8 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.gbif.dna.core.SequenceProcessor;
-import org.gbif.dna.ws.store.SequenceHits;
-import org.gbif.dna.ws.store.VsearchHitsStore;
 
 import java.util.Collection;
 import java.util.HashMap;

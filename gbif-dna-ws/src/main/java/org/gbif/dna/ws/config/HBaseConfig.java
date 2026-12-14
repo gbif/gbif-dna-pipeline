@@ -1,52 +1,38 @@
 package org.gbif.dna.ws.config;
 
-import org.gbif.dna.core.SequenceProcessor;
-import org.gbif.dna.core.hbase.ModulusSalt;
-import org.gbif.dna.ws.store.HBaseVsearchHitsStore;
-import org.gbif.dna.ws.store.VsearchHitsStore;
+import org.gbif.dna.lookup.SequenceLookup;
+import org.gbif.dna.lookup.SequenceLookupService;
 
 import java.io.IOException;
 
-import org.apache.hadoop.conf.Configuration;
-import org.apache.hadoop.hbase.HBaseConfiguration;
-import org.apache.hadoop.hbase.TableName;
-import org.apache.hadoop.hbase.client.Connection;
-import org.apache.hadoop.hbase.client.ConnectionFactory;
 import org.springframework.context.annotation.Bean;
-import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+/** Wires the gbif-dna-lookup library: the ws uses exactly what an in-process caller gets. */
 @org.springframework.context.annotation.Configuration
 public class HBaseConfig {
 
-  /** One shared, thread-safe connection for the lifetime of the service. */
+  /** Owns the one shared, thread-safe HBase connection for the lifetime of the service. */
   @Bean(destroyMethod = "close")
-  public Connection hbaseConnection(DnaWsProperties properties) throws IOException {
-    Configuration conf = HBaseConfiguration.create();
-    conf.set("hbase.zookeeper.quorum", properties.hbase().zookeeperQuorum());
-    if (StringUtils.hasText(properties.hbase().znodeParent())) {
-      conf.set("zookeeper.znode.parent", properties.hbase().znodeParent());
+  public SequenceLookup sequenceLookup(DnaWsProperties properties, ObjectMapper objectMapper)
+      throws IOException {
+    DnaWsProperties.HBase hbase = properties.hbase();
+    SequenceLookup.Builder builder =
+        SequenceLookup.builder()
+            .zookeeperQuorum(hbase.zookeeperQuorum())
+            .znodeParent(hbase.znodeParent())
+            .table(hbase.vsearchHitsTable())
+            .saltModulus(hbase.saltModulus())
+            .objectMapper(objectMapper);
+    if (hbase.client() != null) {
+      hbase.client().forEach(builder::clientSetting);
     }
-    if (properties.hbase().client() != null) {
-      properties.hbase().client().forEach(conf::set);
-    }
-    return ConnectionFactory.createConnection(conf);
+    return builder.build();
   }
 
   @Bean
-  public VsearchHitsStore vsearchHitsStore(
-      Connection connection, DnaWsProperties properties, ObjectMapper objectMapper) {
-    return new HBaseVsearchHitsStore(
-        connection,
-        TableName.valueOf(properties.hbase().vsearchHitsTable()),
-        new ModulusSalt(properties.hbase().saltModulus()),
-        objectMapper);
-  }
-
-  /** Default config: must match the cleaning used to compute nucleotideSequenceID in the pipeline. */
-  @Bean
-  public SequenceProcessor sequenceProcessor() {
-    return new SequenceProcessor();
+  public SequenceLookupService sequenceLookupService(SequenceLookup sequenceLookup) {
+    return sequenceLookup.service();
   }
 }

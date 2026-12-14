@@ -25,10 +25,10 @@
   </dependencyManagement>
 
   <dependencies>
-    <!-- SequenceProcessor, row key salt and table layout -->
+    <!-- SequenceLookupService, HBase store and the shaded HBase client -->
     <dependency>
       <groupId>org.gbif.dna</groupId>
-      <artifactId>gbif-dna-core</artifactId>
+      <artifactId>gbif-dna-lookup</artifactId>
       <version>${project.version}</version>
     </dependency>
 
@@ -43,36 +43,6 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-actuator</artifactId>
-    </dependency>
-
-    <!-- Shaded client: Hadoop, Guava, Netty and protobuf are relocated, so nothing clashes with Spring Boot -->
-    <dependency>
-      <groupId>org.apache.hbase</groupId>
-      <artifactId>hbase-shaded-client</artifactId>
-      <version>${hbase.version}</version>
-      <exclusions>
-        <!-- Spring Boot logs through logback -->
-        <exclusion>
-          <groupId>org.slf4j</groupId>
-          <artifactId>slf4j-reload4j</artifactId>
-        </exclusion>
-        <exclusion>
-          <groupId>ch.qos.reload4j</groupId>
-          <artifactId>reload4j</artifactId>
-        </exclusion>
-        <exclusion>
-          <groupId>org.apache.logging.log4j</groupId>
-          <artifactId>log4j-slf4j-impl</artifactId>
-        </exclusion>
-        <exclusion>
-          <groupId>org.apache.logging.log4j</groupId>
-          <artifactId>log4j-1.2-api</artifactId>
-        </exclusion>
-        <exclusion>
-          <groupId>org.apache.logging.log4j</groupId>
-          <artifactId>log4j-core</artifactId>
-        </exclusion>
-      </exclusions>
     </dependency>
 
     <dependency>

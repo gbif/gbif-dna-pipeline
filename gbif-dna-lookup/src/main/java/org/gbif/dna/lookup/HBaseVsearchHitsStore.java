@@ -1,4 +1,4 @@
-package org.gbif.dna.ws.store;
+package org.gbif.dna.lookup;
 
 import org.gbif.dna.core.hbase.ModulusSalt;
 import org.gbif.dna.core.hbase.VsearchHitsTable;

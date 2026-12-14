@@ -1,9 +1,9 @@
 package org.gbif.dna.ws.web;
 
 import org.gbif.dna.ws.config.DnaWsProperties;
-import org.gbif.dna.ws.service.LookupResponse;
-import org.gbif.dna.ws.service.SequenceLookupService;
-import org.gbif.dna.ws.store.SequenceHits;
+import org.gbif.dna.lookup.LookupResponse;
+import org.gbif.dna.lookup.SequenceLookupService;
+import org.gbif.dna.lookup.SequenceHits;
 
 import java.util.List;
 import java.util.regex.Pattern;

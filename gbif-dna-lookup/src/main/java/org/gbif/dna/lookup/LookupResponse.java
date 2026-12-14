@@ -1,7 +1,6 @@
-package org.gbif.dna.ws.service;
+package org.gbif.dna.lookup;
 
 import org.gbif.dna.core.SequenceProcessor;
-import org.gbif.dna.ws.store.SequenceHits;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
