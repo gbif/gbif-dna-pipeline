@@ -1,4 +1,4 @@
-package org.gbif.dna.ws.store;
+package org.gbif.dna.lookup;
 
 import com.fasterxml.jackson.databind.JsonNode;
 

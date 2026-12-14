@@ -10,9 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.gbif.dna.core.SequenceProcessor;
 import org.gbif.dna.ws.config.DnaWsProperties;
-import org.gbif.dna.ws.service.SequenceLookupService;
-import org.gbif.dna.ws.store.SequenceHits;
-import org.gbif.dna.ws.store.VsearchHitsStore;
+import org.gbif.dna.lookup.SequenceLookupService;
+import org.gbif.dna.lookup.SequenceHits;
+import org.gbif.dna.lookup.VsearchHitsStore;
 
 import java.util.Map;
 import java.util.Optional;

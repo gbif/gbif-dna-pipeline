@@ -10,6 +10,8 @@ A Spark-based pipeline for processing and cleaning DNA/RNA sequences, with suppo
 | `gbif-dna-spark-udf` | Spark SQL UDFs for sequence processing and vocabulary lookup |
 | `gbif-dna-spark` | Spark jobs for batch processing |
 | `gbif-dna-spark-hbase` | Spark jobs exporting results to salted HBase tables via HFile bulk load |
+| `gbif-dna-lookup` | Library: clean, hash and look up a sequence's vsearch hits in HBase, in-process (`SequenceLookupService`) |
+| `gbif-dna-ws` | Web service exposing `gbif-dna-lookup` over HTTP |
 
 ## Quick Start
 
@@ -174,6 +176,44 @@ java -jar gbif-dna-ws/target/gbif-dna-ws-<version>.jar \
 
 Run it on Java 17 or 21: the HBase client fails on JDK 24+. Settings are in
 `gbif-dna-ws/src/main/resources/application.yml`, including HBase client timeouts (`dna.hbase.client`).
+
+### Using the lookup as a library (`gbif-dna-lookup`)
+
+The ws is a thin layer over `SequenceLookupService` in `gbif-dna-lookup`, which has no Spring dependency. To skip
+the HTTP round trip, call it in-process:
+
+```xml
+<dependency>
+  <groupId>org.gbif.dna</groupId>
+  <artifactId>gbif-dna-lookup</artifactId>
+  <version>${gbif-dna.version}</version>
+</dependency>
+```
+
+```java
+try (SequenceLookup lookup = SequenceLookup.builder()
+    .zookeeperQuorum("zk1:2181,zk2:2181")
+    .table("prod_dna_vsearch_hits")
+    .saltModulus(30)                                  // must match the table
+    .clientSetting("hbase.rpc.timeout", "5000")       // optional, any HBase client setting
+    .build()) {
+  SequenceLookupService service = lookup.service();
+  LookupResponse r = service.lookup("ACGT...");             // clean, hash, get
+  List<LookupResponse> rs = service.lookup(sequences);       // one multi-get
+  List<LookupResponse> byId = service.byIds(ids);            // known ids, one multi-get
+  Optional<SequenceHits> h = service.byId(id);
+}
+```
+
+- Build one `SequenceLookup` and share it: opening the HBase connection is expensive; the connection and the service
+  are thread-safe. Closing it closes the connection.
+- To reuse a connection you already have, pass `.connection(conn)` instead of the quorum; you keep ownership of it.
+- The batch methods do one HBase multi-get, so prefer them over many single calls. Unlike the ws, the library does
+  not cap batch size or sequence length.
+- HBase errors surface as `UncheckedIOException`. The HBase client defaults retry for minutes; the ws sets fail-fast
+  timeouts in `application.yml` (`dna.hbase.client`), pass the same with `clientSetting` if you need them.
+- It brings `hbase-shaded-client` and no logging binding. A caller that already has the unshaded `hbase-client`
+  (e.g. a Spark job) should exclude `hbase-shaded-client`. Java 17 or 21, as for the ws.
 
 ## CI
 

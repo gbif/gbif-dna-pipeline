@@ -62,6 +62,7 @@
     <module>gbif-dna-spark-udf</module>
     <module>gbif-dna-spark</module>
     <module>gbif-dna-spark-hbase</module>
+    <module>gbif-dna-lookup</module>
     <module>gbif-dna-ws</module>
   </modules>
 
@@ -101,6 +102,8 @@
 
     <!-- JUnit 5 for unit testing -->
     <junit-jupiter.version>5.12.2</junit-jupiter.version>
+    <!-- the version Spring Boot manages for gbif-dna-ws -->
+    <mockito.version>5.17.0</mockito.version>
 
     <!-- Plugin versions -->
     <maven-shade-plugin.version>3.4.1</maven-shade-plugin.version>

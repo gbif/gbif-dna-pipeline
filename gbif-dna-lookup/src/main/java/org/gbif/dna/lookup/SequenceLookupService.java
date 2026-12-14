@@ -1,21 +1,16 @@
-package org.gbif.dna.ws.service;
+package org.gbif.dna.lookup;
 
 import org.gbif.dna.core.SequenceProcessor;
-import org.gbif.dna.ws.store.SequenceHits;
-import org.gbif.dna.ws.store.VsearchHitsStore;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-import org.springframework.stereotype.Service;
-
 /**
  * Cleans a sequence exactly as the pipeline does, hashes it into its nucleotideSequenceID and looks
  * that id up in the vsearch hits table.
  */
-@Service
 public class SequenceLookupService {
 
   private final SequenceProcessor processor;
