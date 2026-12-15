@@ -12,6 +12,7 @@ A Spark-based pipeline for processing and cleaning DNA/RNA sequences, with suppo
 | `gbif-dna-spark-hbase` | Spark jobs exporting results to salted HBase tables via HFile bulk load |
 | `gbif-dna-lookup` | Library: clean, hash and look up a sequence's vsearch hits in HBase, in-process (`SequenceLookupService`) |
 | `gbif-dna-ws` | Web service exposing `gbif-dna-lookup` over HTTP |
+| `gbif-dna-lookup-js` | npm package `@gbif/dna-lookup`: the lookup for Node apps (TypeScript), over the HBase REST gateway or `gbif-dna-ws`. Built with npm through Maven, see its [README](gbif-dna-lookup-js/README.md) |
 
 ## Quick Start
 
@@ -221,6 +222,9 @@ Like occurrence and maps: branch and PR builds get a branch-qualified version (`
 workspace only), and every build deploys its artifacts to Nexus and pushes `docker.gbif.org/<module>:<version>`
 images for `gbif-dna-spark`, `gbif-dna-spark-hbase` and `gbif-dna-ws` (`build/docker-build.sh`). Releases run only
 from `main` and also move the `latest` tag.
+
+`dev` and `main` builds also publish `@gbif/dna-lookup` snapshots to the Nexus npm repository, and releases publish
+the release version (`build/npm-publish.sh`, see [gbif-dna-lookup-js](gbif-dna-lookup-js/README.md#build-and-release)).
 
 ## Sequence Processing Pipeline
 

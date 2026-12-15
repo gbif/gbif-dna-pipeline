@@ -3,6 +3,15 @@
 // Modules with a Docker image (see build/docker-build.sh and <module>/docker/Dockerfile)
 def DOCKER_MODULES = ['gbif-dna-spark', 'gbif-dna-spark-hbase', 'gbif-dna-ws']
 
+// Maven settings (Config File Provider ids); they hold the Nexus logins, also used to publish the npm package
+def GLOBAL_MAVEN_SETTINGS = 'org.jenkinsci.plugins.configfiles.maven.GlobalMavenSettingsConfig1387378707709'
+def MAVEN_SETTINGS = 'org.jenkinsci.plugins.configfiles.maven.MavenSettingsConfig1396361652540'
+
+// npm package gbif-dna-lookup-js (@gbif/dna-lookup), published by build/npm-publish.sh with the Nexus login of the
+// Maven <server> gbif-deploy (snapshots) or gbif-release (releases)
+// TODO confirm: URL of the Nexus npm hosted repository
+def NPM_REGISTRY = 'https://repository.gbif.org/repository/npm-hosted/'
+
 pipeline {
   agent any
   tools {
@@ -72,8 +81,8 @@ pipeline {
       }
       steps {
         withMaven(
-            globalMavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.GlobalMavenSettingsConfig1387378707709',
-            mavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.MavenSettingsConfig1396361652540',
+            globalMavenSettingsConfig: GLOBAL_MAVEN_SETTINGS,
+            mavenSettingsConfig: MAVEN_SETTINGS,
             traceability: true) {
                 script {
                   if (env.CHANGE_FORK != null) {
@@ -108,6 +117,26 @@ pipeline {
       }
     }
 
+    stage('Publish npm snapshot') {
+      when {
+        allOf {
+          not { expression { params.RELEASE } }
+          // dev and main only: branch and PR builds just build and test the package
+          anyOf { branch 'dev'; branch 'main' }
+        }
+      }
+      steps {
+        // the settings files as withMaven gets them, server credentials injected
+        configFileProvider([
+            configFile(fileId: MAVEN_SETTINGS, variable: 'USER_SETTINGS_XML'),
+            configFile(fileId: GLOBAL_MAVEN_SETTINGS, variable: 'GLOBAL_SETTINGS_XML')]) {
+          withEnv(["NPM_REGISTRY=${NPM_REGISTRY}"]) {
+            sh 'MAVEN_SETTINGS="$USER_SETTINGS_XML:$GLOBAL_SETTINGS_XML" build/npm-publish.sh false "$VERSION"'
+          }
+        }
+      }
+    }
+
     stage('Maven release') {
       when {
         allOf {
@@ -120,8 +149,8 @@ pipeline {
       }
       steps {
         withMaven(
-          globalMavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.GlobalMavenSettingsConfig1387378707709',
-          mavenSettingsConfig: 'org.jenkinsci.plugins.configfiles.maven.MavenSettingsConfig1396361652540',
+          globalMavenSettingsConfig: GLOBAL_MAVEN_SETTINGS,
+          mavenSettingsConfig: MAVEN_SETTINGS,
           traceability: true) {
             git(
                 url: 'https://github.com/gbif/gbif-dna-pipeline.git',
@@ -152,6 +181,30 @@ pipeline {
             withEnv(["DOCKER_MODULE=${module}"]) {
               sh 'build/docker-build.sh "$DOCKER_MODULE" true "$VERSION"'
             }
+          }
+        }
+      }
+    }
+
+    stage('npm release') {
+      when {
+        allOf {
+          expression { params.RELEASE };
+          not { expression { params.DRY_RUN_RELEASE } };
+          branch 'main';
+        }
+      }
+      environment {
+        VERSION = utils.getReleaseVersion(params.RELEASE_VERSION, POM_VERSION)
+      }
+      steps {
+        // release:prepare built the package at the release version; the script sets that version and republishes dist
+        // the settings files as withMaven gets them, server credentials injected
+        configFileProvider([
+            configFile(fileId: MAVEN_SETTINGS, variable: 'USER_SETTINGS_XML'),
+            configFile(fileId: GLOBAL_MAVEN_SETTINGS, variable: 'GLOBAL_SETTINGS_XML')]) {
+          withEnv(["NPM_REGISTRY=${NPM_REGISTRY}"]) {
+            sh 'MAVEN_SETTINGS="$USER_SETTINGS_XML:$GLOBAL_SETTINGS_XML" build/npm-publish.sh true "$VERSION"'
           }
         }
       }
