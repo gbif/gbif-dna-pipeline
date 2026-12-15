@@ -9,8 +9,8 @@ def MAVEN_SETTINGS = 'org.jenkinsci.plugins.configfiles.maven.MavenSettingsConfi
 
 // npm package gbif-dna-lookup-js (@gbif/dna-lookup), published by build/npm-publish.sh with the Nexus login of the
 // Maven <server> gbif-deploy (snapshots) or gbif-release (releases)
-// TODO confirm: URL of the Nexus npm hosted repository
-def NPM_REGISTRY = 'https://repository.gbif.org/repository/npm-hosted/'
+def NPM_SNAPSHOTS_REGISTRY = 'https://repository.gbif.org/repository/snapshots-npm/'
+def NPM_RELEASES_REGISTRY = 'https://repository.gbif.org/repository/releases-npm/'
 
 pipeline {
   agent any
@@ -130,7 +130,7 @@ pipeline {
         configFileProvider([
             configFile(fileId: MAVEN_SETTINGS, variable: 'USER_SETTINGS_XML'),
             configFile(fileId: GLOBAL_MAVEN_SETTINGS, variable: 'GLOBAL_SETTINGS_XML')]) {
-          withEnv(["NPM_REGISTRY=${NPM_REGISTRY}"]) {
+          withEnv(["NPM_REGISTRY=${NPM_SNAPSHOTS_REGISTRY}"]) {
             sh 'MAVEN_SETTINGS="$USER_SETTINGS_XML:$GLOBAL_SETTINGS_XML" build/npm-publish.sh false "$VERSION"'
           }
         }
@@ -203,7 +203,7 @@ pipeline {
         configFileProvider([
             configFile(fileId: MAVEN_SETTINGS, variable: 'USER_SETTINGS_XML'),
             configFile(fileId: GLOBAL_MAVEN_SETTINGS, variable: 'GLOBAL_SETTINGS_XML')]) {
-          withEnv(["NPM_REGISTRY=${NPM_REGISTRY}"]) {
+          withEnv(["NPM_REGISTRY=${NPM_RELEASES_REGISTRY}"]) {
             sh 'MAVEN_SETTINGS="$USER_SETTINGS_XML:$GLOBAL_SETTINGS_XML" build/npm-publish.sh true "$VERSION"'
           }
         }

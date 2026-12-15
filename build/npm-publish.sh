@@ -3,7 +3,7 @@
 #
 #   build/npm-publish.sh <is-release> <maven-version>
 #
-# Env: NPM_REGISTRY   registry URL, e.g. https://repository.gbif.org/repository/npm-hosted/
+# Env: NPM_REGISTRY   registry URL: https://repository.gbif.org/repository/snapshots-npm/ or .../releases-npm/
 #      MAVEN_SETTINGS  colon separated settings.xml files to take the Nexus login from: the <server> Maven deploys
 #                      with, gbif-deploy for snapshots and gbif-release for releases (NPM_SERVER_ID overrides it).
 #                      Jenkins provides the files with configFileProvider, credentials injected.

@@ -61,7 +61,7 @@ It is a Maven module (`pom` packaging): `mvn verify` downloads Node (`node.versi
 then runs `npm ci`, `npm run build` and `npm test` (skipped with `-DskipTests`). Nothing is deployed to Maven.
 
 `package.json` keeps the version `0.0.0-development`; `build/npm-publish.sh` sets the real one from the Maven version when
-publishing to the GBIF Nexus npm repository, and restores the file afterwards:
+publishing to Nexus (`snapshots-npm` for snapshots, `releases-npm` for releases), and restores the file afterwards:
 
 | Jenkins build | npm version | dist-tag |
 |---|---|---|
@@ -69,9 +69,15 @@ publishing to the GBIF Nexus npm repository, and restores the file afterwards:
 | release `1.4` | `1.4.0` | `latest` |
 | other branches and PRs | build and test only | |
 
-To use a snapshot: `npm install @gbif/dna-lookup@snapshot`, with `@gbif:registry=<the Nexus npm URL>` in `.npmrc`.
+To use it, point the `@gbif` scope at the repository in the app's `.npmrc`:
+
+```ini
+@gbif:registry=https://repository.gbif.org/repository/releases-npm/
+# or, for snapshots (npm install @gbif/dna-lookup@snapshot):
+# @gbif:registry=https://repository.gbif.org/repository/snapshots-npm/
+```
 The script logs in to Nexus with the same credentials Maven deploys with: the `<server>` `gbif-deploy` (snapshots) or
 `gbif-release` (releases) of the Maven settings files, which Jenkins provides with `configFileProvider`. By hand:
-`NPM_REGISTRY=<url> MAVEN_SETTINGS=~/.m2/settings.xml build/npm-publish.sh false 1.4-SNAPSHOT` (or set `NPM_USER` and
+`NPM_REGISTRY=https://repository.gbif.org/repository/snapshots-npm/ MAVEN_SETTINGS=~/.m2/settings.xml build/npm-publish.sh false 1.4-SNAPSHOT` (or set `NPM_USER` and
 `NPM_PASSWORD`). Encrypted passwords (`settings-security.xml`) are not supported. To check a publish without uploading,
 add `NPM_DRY_RUN=true`.
