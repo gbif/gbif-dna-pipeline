@@ -1,0 +1,36 @@
+{
+  "name": "@gbif/dna-lookup",
+  "version": "0.0.0-development",
+  "description": "Cleans a DNA sequence exactly as the GBIF DNA pipeline does, hashes it into its nucleotideSequenceID and looks up its vsearch hits (HBase REST gateway or gbif-dna-ws)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node --test dist-test/test/*.test.js",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gbif/gbif-dna-pipeline.git",
+    "directory": "gbif-dna-lookup-js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "typescript": "^5.6.3"
+  }
+}
