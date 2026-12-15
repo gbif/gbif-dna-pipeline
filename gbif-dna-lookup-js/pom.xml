@@ -19,6 +19,8 @@
   <properties>
     <!-- Only the npm package is published -->
     <maven.deploy.skip>true</maven.deploy.skip>
+    <!-- Registry the npm dependencies are installed from; -Dnpm.registry=... to use a proxy -->
+    <npm.registry>https://registry.npmjs.org/</npm.registry>
   </properties>
 
   <build>
@@ -30,6 +32,12 @@
         <configuration>
           <!-- Node is downloaded into ./node, so the build agent needs none -->
           <nodeVersion>${node.version}</nodeVersion>
+          <!--
+            Dependencies come from the public registry. Without this a registry in the build user's ~/.npmrc wins: on
+            Jenkins that is the retired Nexus 2 proxy (content/repositories/npmjs), which fails with E404.
+            Publishing passes its own registry (build/npm-publish.sh).
+          -->
+          <npmRegistryURL>${npm.registry}</npmRegistryURL>
         </configuration>
         <executions>
           <execution>

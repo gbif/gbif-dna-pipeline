@@ -10,7 +10,8 @@
 #      NPM_USER / NPM_PASSWORD  instead of MAVEN_SETTINGS
 #      NPM_DRY_RUN=true  only show what would be published
 #
-# package.json keeps the placeholder version 0.0.0-development in git; the version is set here and restored after:
+# package.json and package-lock.json keep the placeholder version 0.0.0-development in git; the version is set here
+# and both are restored after:
 #   release 1.4            -> 1.4.0                                 dist-tag latest
 #   snapshot 1.4-SNAPSHOT  -> 1.4.0-snapshot.20261215103000         dist-tag snapshot
 #   branch 1.4-FOO-SNAPSHOT-> 1.4.0-foo-snapshot.20261215103000     dist-tag snapshot-foo
@@ -117,10 +118,11 @@ fi
 
 REGISTRY=${NPM_REGISTRY%/}/
 NPMRC=$(mktemp)
-cp "${MODULE_DIR}/package.json" "${MODULE_DIR}/package.json.bak"
+# npm version rewrites both files; put them back as committed
+for f in package.json package-lock.json; do cp "${MODULE_DIR}/${f}" "${MODULE_DIR}/${f}.bak"; done
 cleanup() {
   rm -f "${NPMRC}"
-  mv -f "${MODULE_DIR}/package.json.bak" "${MODULE_DIR}/package.json"
+  for f in package.json package-lock.json; do mv -f "${MODULE_DIR}/${f}.bak" "${MODULE_DIR}/${f}"; done
 }
 trap cleanup EXIT
 
