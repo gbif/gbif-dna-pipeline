@@ -43,6 +43,7 @@ import org.apache.hadoop.hbase.mapreduce.HFileOutputFormat2;
 import org.apache.hadoop.hbase.regionserver.BloomType;
 import org.apache.hadoop.hbase.tool.BulkLoadHFilesTool;
 import org.apache.hadoop.hbase.util.Bytes;
+import org.apache.hadoop.mapreduce.Job;
 import org.apache.spark.sql.Column;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
@@ -201,11 +202,27 @@ public class VsearchHitsHBaseExporter {
 
     Dataset<Row> hits = spark.table(sourceTable).where(col(Q_UDB_VERSION).equalTo(version));
 
-    Configuration conf = hbaseConf();
+    Configuration conf = withTableFamilySettings(hbaseConf());
     conf.set(OUTPUT_TABLE_NAME_CONF_KEY, hbaseTable); // enables locality aware HFile writing
 
     writeHFiles(toSequenceRows(hits), saltModulus, hfileDir, conf, System.currentTimeMillis());
     LOG.info("HFiles written to {}", hfileDir);
+  }
+
+  /**
+   * Copies the column family settings of the table (compression, data block encoding, bloom
+   * filter, block size) into the HFileOutputFormat2 configuration. Without them HFileOutputFormat2
+   * writes uncompressed, unencoded HFiles with no bloom filter, several times larger than the
+   * table's own files until a major compaction rewrites them.
+   */
+  private Configuration withTableFamilySettings(Configuration conf) throws IOException {
+    try (Connection connection = ConnectionFactory.createConnection(conf);
+        Admin admin = connection.getAdmin()) {
+      Job job = Job.getInstance(conf);
+      HFileOutputFormat2.configureIncrementalLoadMap(
+          job, admin.getDescriptor(TableName.valueOf(hbaseTable)));
+      return job.getConfiguration();
+    }
   }
 
   /** Bulk loads the HFiles in {@code hfileDir}, truncating the table first if configured. */
