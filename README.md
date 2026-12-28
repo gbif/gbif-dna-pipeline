@@ -11,6 +11,7 @@ A Spark-based pipeline for processing and cleaning DNA/RNA sequences, with suppo
 | `gbif-dna-spark` | Spark jobs for batch processing |
 | `gbif-dna-spark-hbase` | Spark jobs exporting results to salted HBase tables via HFile bulk load |
 | `gbif-dna-lookup` | Library: clean, hash and look up a sequence's vsearch hits in HBase, in-process (`SequenceLookupService`) |
+| `gbif-dna-identification` | Library: turn a sequence's vsearch hits into a taxonomic identification (`DnaIdentifier`). Spring-free, `name-parser-api` its only dependency, so it can be provided to Spark at runtime |
 | `gbif-dna-ws` | Web service exposing `gbif-dna-lookup` over HTTP |
 | `gbif-dna-lookup-js` | npm package `@gbif/dna-lookup`: the lookup for Node apps (TypeScript), over the HBase REST gateway or `gbif-dna-ws`. Built with npm through Maven, see its [README](gbif-dna-lookup-js/README.md) |
 

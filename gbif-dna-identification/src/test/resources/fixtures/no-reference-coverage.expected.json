@@ -1,0 +1,9 @@
+{
+  "gbifID": "1413807517",
+  "classification": null,
+  "diagnostics": {
+    "selectorVersion": "pickBestMatch/2026-12-09",
+    "reason": "NO_MATCHES",
+    "sequencesConsidered": 1
+  }
+}

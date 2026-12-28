@@ -1,0 +1,56 @@
+{
+  "c0100000000000000000000000000c01": {
+    "hitCount": 1,
+    "topMatches": [
+      {
+        "scientificName": "Camponotus repens",
+        "taxonRank": "species",
+        "domain": "Eukaryota",
+        "kingdom": "Animalia",
+        "phylum": "Arthropoda",
+        "class": "Insecta",
+        "order": "Hymenoptera",
+        "family": "Formicidae",
+        "genus": "Camponotus",
+        "species": "Camponotus repens",
+        "identity": 98.4,
+        "qcov": 100,
+        "mismatches": 9,
+        "gapOpens": 0,
+        "dataset": "boldistilled_coi",
+        "targetGene": "COI",
+        "tiedSpeciesCount": null,
+        "tiedGeneraCount": null,
+        "tiedReferenceCount": null,
+        "demotedFrom": null
+      }
+    ]
+  },
+  "c1200000000000000000000000000c12": {
+    "hitCount": 1,
+    "topMatches": [
+      {
+        "scientificName": "Camponotus repens",
+        "taxonRank": "species",
+        "domain": "Eukaryota",
+        "kingdom": "Animalia",
+        "phylum": "Arthropoda",
+        "class": "Insecta",
+        "order": "Hymenoptera",
+        "family": "Formicidae",
+        "genus": "Camponotus",
+        "species": "Camponotus repens",
+        "identity": 100,
+        "qcov": 100,
+        "mismatches": 0,
+        "gapOpens": 0,
+        "dataset": "midori2_12s",
+        "targetGene": "ssu_rrna_12s_mitochondrial",
+        "tiedSpeciesCount": null,
+        "tiedGeneraCount": null,
+        "tiedReferenceCount": null,
+        "demotedFrom": null
+      }
+    ]
+  }
+}

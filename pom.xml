@@ -63,6 +63,7 @@
     <module>gbif-dna-spark</module>
     <module>gbif-dna-spark-hbase</module>
     <module>gbif-dna-lookup</module>
+    <module>gbif-dna-identification</module>
     <module>gbif-dna-ws</module>
     <module>gbif-dna-lookup-js</module>
   </modules>
@@ -100,6 +101,9 @@
 
     <!-- Web services (aligned with gbif/maps vectortile-server) -->
     <spring-boot.version>3.5.7</spring-boot.version>
+
+    <!-- Rank, the only compile dependency of gbif-dna-identification -->
+    <name-parser.version>6.0.2</name-parser.version>
 
     <!-- JUnit 5 for unit testing -->
     <junit-jupiter.version>5.12.2</junit-jupiter.version>
