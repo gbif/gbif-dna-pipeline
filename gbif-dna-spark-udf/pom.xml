@@ -52,12 +52,8 @@
       <groupId>org.apache.spark</groupId>
       <artifactId>spark-catalyst_${scala.tools.version}</artifactId>
     </dependency>
-    <!-- Ensure UDF1 is available at compile time for unit tests and compiling UDF classes -->
-    <dependency>
-      <groupId>org.apache.spark</groupId>
-      <artifactId>spark-core_${scala.tools.version}</artifactId>
-      <version>${spark.version}</version>
-    </dependency>
+    <!-- UDF1 at compile and test time: provided scope is on both of those classpaths,
+         which is why this needs no second, compile-scoped declaration. -->
     <dependency>
       <groupId>org.apache.spark</groupId>
       <artifactId>spark-core_${scala.tools.version}</artifactId>
