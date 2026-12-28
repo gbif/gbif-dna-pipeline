@@ -66,6 +66,7 @@
     <module>gbif-dna-identification</module>
     <module>gbif-dna-ws</module>
     <module>gbif-dna-lookup-js</module>
+    <module>gbif-dna-identification-js</module>
   </modules>
 
   <properties>

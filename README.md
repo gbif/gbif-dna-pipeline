@@ -14,6 +14,7 @@ A Spark-based pipeline for processing and cleaning DNA/RNA sequences, with suppo
 | `gbif-dna-identification` | Library: turn a sequence's vsearch hits into a taxonomic identification (`DnaIdentifier`). Spring-free, `name-parser-api` its only dependency, so it can be provided to Spark at runtime |
 | `gbif-dna-ws` | Web service exposing `gbif-dna-lookup` over HTTP |
 | `gbif-dna-lookup-js` | npm package `@gbif/dna-lookup`: the lookup for Node apps (TypeScript), over the HBase REST gateway or `gbif-dna-ws`. Built with npm through Maven, see its [README](gbif-dna-lookup-js/README.md) |
+| `gbif-dna-identification-js` | npm package `@gbif/dna-identification`: the identification for Node apps and for pragma's single-script runner. Derived from `gbif-dna-identification`, with a parity test against the vectors it generates, see its [README](gbif-dna-identification-js/README.md) |
 
 ## Quick Start
 

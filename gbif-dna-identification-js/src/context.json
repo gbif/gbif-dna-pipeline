@@ -1,0 +1,318 @@
+{
+  "note" : "Generated from SelectionPolicy.gbifDefaults() by GenerateContext. Do not hand-edit: context.test.ts fails if you do.",
+  "selectorVersion" : "pickBestMatch/2026-12-09",
+  "tieMismatchWindow" : 0,
+  "tieIdentityWindow" : 0.5,
+  "tieQcovWindow" : 10.0,
+  "kingdomAliases" : {
+    "Alveolata" : "Chromista",
+    "Amoebozoa" : "Protozoa",
+    "Apusozoa" : "Protozoa",
+    "Archaeplastida" : "Plantae",
+    "Bacillati" : "Bacteria",
+    "Choanoflagellozoa" : "Protozoa",
+    "Cryptista" : "Chromista",
+    "Euglenozoa" : "Protozoa",
+    "Excavata" : "Protozoa",
+    "Fusobacteriati" : "Bacteria",
+    "Glaucocystoplantae" : "Plantae",
+    "Haptista" : "Chromista",
+    "Heterolobosa" : "Protozoa",
+    "Ichthyosporia" : "Protozoa",
+    "Metazoa" : "Animalia",
+    "Methanobacteriati" : "Archaea",
+    "Nanobdellati" : "Archaea",
+    "Nucleariae" : "Protozoa",
+    "Parabasalia" : "Protozoa",
+    "Planomonada" : "Protozoa",
+    "Promethearchaeati" : "Archaea",
+    "Pseudomonadati" : "Bacteria",
+    "Rhizaria" : "Chromista",
+    "Rhodoplantae" : "Plantae",
+    "Stramenopila" : "Chromista",
+    "Thermoproteati" : "Archaea",
+    "Thermotogati" : "Bacteria",
+    "TSAR" : "Chromista",
+    "Viridiplantae" : "Plantae"
+  },
+  "multiSequence" : {
+    "rule" : "priority-then-demote",
+    "genePriority" : {
+      "default" : [ "COI", "ITS_region", "SSU_rRNA_16S_prokaryotic" ],
+      "byKingdom" : {
+        "Animalia" : [ "COI", "CytB", "LSU_rRNA_16S_mitochondrial", "SSU_rRNA_12S_mitochondrial", "SSU_rRNA_18S_eukaryotic" ],
+        "Archaea" : [ "SSU_rRNA_16S_prokaryotic" ],
+        "Bacteria" : [ "SSU_rRNA_16S_prokaryotic" ],
+        "Chromista" : [ "SSU_rRNA_18S_eukaryotic", "COI" ],
+        "Fungi" : [ "ITS_region", "SSU_rRNA_18S_eukaryotic", "COI" ],
+        "Plantae" : [ "rbcL", "matK", "ITS_region" ],
+        "Protozoa" : [ "SSU_rRNA_18S_eukaryotic", "COI" ]
+      },
+      "expanded" : {
+        "default" : {
+          "COI" : 0,
+          "ITS1" : 1,
+          "ITS2" : 1,
+          "ITS_region" : 1,
+          "SSU_rRNA_16S_prokaryotic" : 2
+        },
+        "byKingdom" : {
+          "Animalia" : {
+            "COI" : 0,
+            "CytB" : 1,
+            "LSU_rRNA_16S_mitochondrial" : 2,
+            "SSU_rRNA_12S_mitochondrial" : 3,
+            "SSU_rRNA_18S_eukaryotic" : 4
+          },
+          "Archaea" : {
+            "SSU_rRNA_16S_prokaryotic" : 0
+          },
+          "Bacteria" : {
+            "SSU_rRNA_16S_prokaryotic" : 0
+          },
+          "Chromista" : {
+            "COI" : 1,
+            "SSU_rRNA_18S_eukaryotic" : 0
+          },
+          "Fungi" : {
+            "COI" : 2,
+            "ITS1" : 0,
+            "ITS2" : 0,
+            "ITS_region" : 0,
+            "SSU_rRNA_18S_eukaryotic" : 1
+          },
+          "Plantae" : {
+            "ITS1" : 2,
+            "ITS2" : 2,
+            "ITS_region" : 2,
+            "matK" : 1,
+            "rbcL" : 0
+          },
+          "Protozoa" : {
+            "COI" : 1,
+            "SSU_rRNA_18S_eukaryotic" : 0
+          }
+        }
+      }
+    }
+  },
+  "rankFloors" : {
+    "note" : "PROVISIONAL -- these values have not been agreed. See SelectionPolicy.gbifDefaults().",
+    "default" : {
+      "family" : 85.0,
+      "genus" : 90.0,
+      "species" : 97.0
+    },
+    "byGene" : {
+      "COI" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "COII" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "COIII" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "CytB" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "Dloop" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "ITS1" : {
+        "default" : {
+          "family" : 88.0,
+          "genus" : 94.0,
+          "species" : 98.5
+        },
+        "byKingdom" : { }
+      },
+      "ITS2" : {
+        "default" : {
+          "family" : 88.0,
+          "genus" : 94.0,
+          "species" : 98.5
+        },
+        "byKingdom" : { }
+      },
+      "ITS_region" : {
+        "default" : {
+          "family" : 88.0,
+          "genus" : 94.0,
+          "species" : 98.5
+        },
+        "byKingdom" : { }
+      },
+      "LSU_rRNA_16S_mitochondrial" : {
+        "default" : {
+          "family" : 86.0,
+          "genus" : 92.0,
+          "species" : 98.0
+        },
+        "byKingdom" : { }
+      },
+      "Mitochondrial_protein_coding_gene" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "MutS_like" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "ND1" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "ND2" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "ND3" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "ND4" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "ND4L" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "ND5" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "ND6" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "SSU_rRNA_12S_mitochondrial" : {
+        "default" : {
+          "family" : 86.0,
+          "genus" : 92.0,
+          "species" : 98.0
+        },
+        "byKingdom" : { }
+      },
+      "SSU_rRNA_16S_prokaryotic" : {
+        "default" : {
+          "family" : 89.0,
+          "genus" : 95.0,
+          "species" : 98.7
+        },
+        "byKingdom" : { }
+      },
+      "SSU_rRNA_18S_eukaryotic" : {
+        "default" : {
+          "family" : 93.0,
+          "genus" : 97.0,
+          "species" : "never"
+        },
+        "byKingdom" : { }
+      },
+      "atp6" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "atp8" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "matK" : {
+        "default" : {
+          "family" : 92.0,
+          "genus" : 96.0,
+          "species" : 99.0
+        },
+        "byKingdom" : { }
+      },
+      "matR" : {
+        "default" : {
+          "family" : 85.0,
+          "genus" : 90.0,
+          "species" : 97.0
+        },
+        "byKingdom" : { }
+      },
+      "rbcL" : {
+        "default" : {
+          "family" : 94.0,
+          "genus" : 97.0,
+          "species" : 99.5
+        },
+        "byKingdom" : { }
+      }
+    }
+  },
+  "geneVocabulary" : [ "5S_rRNA", "ACT", "COI", "COII", "COIII", "Chloroplast_protein_coding_gene", "CytB", "Dloop", "E_gene", "GAPDH", "H3", "H4", "HSP90", "IRBP", "ITS1", "ITS2", "ITS_region", "LSU_rRNA", "LSU_rRNA_16S_mitochondrial", "LSU_rRNA_23S_plastid", "LSU_rRNA_23S_prokaryotic", "LSU_rRNA_28S_eukaryotic", "Mitochondrial_protein_coding_gene", "Msp4", "MutS_like", "ND1", "ND2", "ND3", "ND4", "ND4L", "ND5", "ND6", "Nuclear_protein_coding_gene", "Prokaryotic_protein_coding_gene", "Protein_coding_gene", "RAG1", "RAG2", "RHO", "RPB1", "RPB2", "Ribosomal_RNA", "S7", "SSU_rRNA", "SSU_rRNA_12S_mitochondrial", "SSU_rRNA_16S_plastid", "SSU_rRNA_16S_prokaryotic", "SSU_rRNA_18S_eukaryotic", "TEF1", "WSP", "Wnt1", "amoA", "atp6", "atp8", "atpB_rbcL_spacer", "atpF_atpH_spacer", "beta_tubulin", "c_mos", "coxA", "fbpA", "ftsZ", "gatB", "hcpA", "matK", "matR", "ndhF", "nifH", "ntcA", "petD", "psaB", "psbA", "psbB", "psbC", "psbK", "psbK_psbI_spacer", "rbcL", "rpoB", "rpoC1", "rpoC2", "sca4", "trnH", "trnH_psbA_spacer", "trnK", "trnL", "trnL_trnF_spacer", "tufA", "ycf1" ]
+}
