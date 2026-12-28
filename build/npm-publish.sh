@@ -11,6 +11,8 @@
 #                      Jenkins provides the files with configFileProvider, credentials injected.
 #      NPM_USER / NPM_PASSWORD  instead of MAVEN_SETTINGS
 #      NPM_DRY_RUN=true  only show what would be published
+#      NPM_ONLY_MODULE=<module>  publish just that module (e.g. gbif-dna-identification-js), to retry one that failed
+#                      after an earlier module of the same release was already published
 #
 # package.json and package-lock.json keep the placeholder version 0.0.0-development in git; the version is set here
 # and both are restored after:
@@ -26,6 +28,15 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Every npm module in the reactor. The Jenkinsfile passes only <is-release> and <maven-version>, so
 # adding one here is all it takes.
 MODULES=(gbif-dna-lookup-js gbif-dna-identification-js)
+
+# A release cannot republish a version, so a retry after a partial failure must skip what already went out
+if [[ -n "${NPM_ONLY_MODULE}" ]]; then
+  if [[ ! " ${MODULES[*]} " == *" ${NPM_ONLY_MODULE} "* ]]; then
+    echo "ERROR: NPM_ONLY_MODULE=${NPM_ONLY_MODULE} is not one of: ${MODULES[*]}"
+    exit 1
+  fi
+  MODULES=("${NPM_ONLY_MODULE}")
+fi
 
 if [[ -z "${MAVEN_VERSION}" || -z "${NPM_REGISTRY}" ]]; then
   echo "Usage: NPM_REGISTRY=... MAVEN_SETTINGS=settings.xml $0 <is-release> <maven-version>"
@@ -140,9 +151,11 @@ for MODULE in "${MODULES[@]}"; do
   MODULE_DIR="${ROOT_DIR}/${MODULE}"
   [[ -f "${MODULE_DIR}/package.json" ]] || { echo "No ${MODULE}/package.json, skipping"; continue; }
 
-  # Node from frontend-maven-plugin; fall back to one on the PATH for manual use
+  # Node from frontend-maven-plugin; fall back to one on the PATH for manual use. Its directory goes first
+  # on PATH too: npm runs lifecycle scripts (prepublishOnly -> tsc) through a shell that looks up `node`.
   if [[ -x "${MODULE_DIR}/node/node" ]]; then
-    NPM=("${MODULE_DIR}/node/node" "${MODULE_DIR}/node/node_modules/npm/bin/npm-cli.js")
+    NPM=(env "PATH=${MODULE_DIR}/node:${PATH}"
+         "${MODULE_DIR}/node/node" "${MODULE_DIR}/node/node_modules/npm/bin/npm-cli.js")
   else
     NPM=(npm)
   fi
