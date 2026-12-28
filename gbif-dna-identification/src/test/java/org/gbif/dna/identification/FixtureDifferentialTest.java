@@ -44,7 +44,7 @@ class FixtureDifferentialTest {
                   JsonDiff.diff(Fixtures.expected(name), Fixtures.MAPPER.valueToTree(actual));
               assertEquals(List.of(), differences,
                   "output differs from the JavaScript for " + name
-                      + " — the JavaScript is the contract; fix the port, not the fixture");
+                      + " — regenerate with GenerateVectors --write only if the rule change was intended");
             }))
         .toList();
   }

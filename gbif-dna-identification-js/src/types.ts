@@ -71,6 +71,35 @@ export interface Hit {
   gapOpenings?: number | null;
 }
 
+/**
+ * Every column the Java {@code Hit} record declares, which is what it serialises.
+ *
+ * **This exists so `basedOn[].hit` is the same object on both sides.** The Java emits its
+ * record: every one of these keys, a column the input omitted written as null, and a column it
+ * does not model dropped, in this order. Passing the input row through verbatim instead made
+ * the two diverge
+ * whenever a row omitted a column or carried an extra one — which production rows do, since
+ * the service strips nulls and the stored rows carry an `ID` the record has never modelled.
+ *
+ * Order follows the record's component declaration, not any fixture's key order: the diff that
+ * checks this module compares by path and would not catch a reordering.
+ */
+export const HIT_COLUMNS: readonly (keyof Hit)[] = [
+  'nucleotideSequenceID', 'hitRank', 'target', 'identity', 'alnLen', 'mismatches', 'gapOpens',
+  'qcov', 'tcov', 'qilo', 'qihi', 'tilo', 'tihi', 'refId', 'accessionNumber', 'scientificName',
+  'taxonRank', 'decimalLatitude', 'decimalLongitude', 'typeStatus', 'catalogueNumber',
+  'identifiedBy', 'country', 'locality', 'basisOfRecord', 'higherClassification', 'dataset',
+  'targetGene', 'domain', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species',
+  'udbVersion', 'vsearchVersion', 'runTs', 'gapOpenings', 'qcovs',
+];
+
+/** The hit as the Java serialises it: these columns, absent ones as null, extras dropped. */
+export function normaliseHit(hit: Hit): Hit {
+  const out: Record<string, unknown> = {};
+  for (const column of HIT_COLUMNS) out[column] = hit[column] ?? null;
+  return out as Hit;
+}
+
 /** A ranked candidate for one sequence: a hit, plus whatever the rules changed about it. */
 export interface Match {
   hit: Hit;

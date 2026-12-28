@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import type { Context, Hit, Occurrence, ReferenceDataset } from '../src/index.js';
 
@@ -14,12 +14,22 @@ const DIR = new URL(
   '../../../gbif-dna-identification/src/test/resources/fixtures/', import.meta.url,
 );
 
-/** Every case. Keep in step with `Fixtures.NAMES` in the Java. */
-export const NAMES = [
-  'clean-species', 'gene-priority', 'irreconcilable-domains', 'kingdom-alias', 'multigene',
-  'never-rank', 'no-reference-coverage', 'single-gene', 'species-disagreement', 'species-tie',
-  'unconfigured-kingdom',
-] as const;
+/**
+ * Every case, read from the directory rather than listed here.
+ *
+ * **Deliberately not a hand-maintained list.** A second copy of the names, kept in step with
+ * `Fixtures.NAMES` by a comment, is the same drift as a second copy of a fixture: adding a case
+ * to the corpus left this module silently testing the old set, and a parity suite that quietly
+ * skips the newest case is worse than none. The Java declares its list and
+ * `FixtureCorpusTest` asserts it matches this same directory, so both sides agree by
+ * construction.
+ */
+export const NAMES: readonly string[] = readdirSync(DIR)
+  .filter((f) => f.endsWith('.occurrence.json'))
+  .map((f) => f.slice(0, -'.occurrence.json'.length))
+  .sort();
+
+if (NAMES.length === 0) throw new Error(`no fixtures found in ${DIR}`);
 
 function read<T>(file: string): T {
   return JSON.parse(readFileSync(new URL(file, DIR), 'utf8')) as T;

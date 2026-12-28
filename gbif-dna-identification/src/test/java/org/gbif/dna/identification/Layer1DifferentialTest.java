@@ -57,7 +57,7 @@ class Layer1DifferentialTest {
                 for (int i = 0; i < want.size(); i++) {
                   assertEquals(want.get(i), got.get(i),
                       "layer 1 match #" + i + " for " + name + " / " + sequenceId
-                          + " — the JavaScript is the contract; fix the port, not the fixture");
+                          + " — regenerate with GenerateVectors --write only if the rule change was intended");
                 }
               })));
     }

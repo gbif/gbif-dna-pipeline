@@ -25,8 +25,8 @@ public final class Fixtures {
 
   /** Every case, by name. Discovered from the directory, not listed here. */
   public static final List<String> NAMES =
-      List.of("clean-species", "gene-priority", "irreconcilable-domains", "kingdom-alias",
-          "multigene", "never-rank", "no-reference-coverage", "single-gene",
+      List.of("clean-species", "coverage-window-tie", "gene-priority", "irreconcilable-domains",
+          "kingdom-alias", "multigene", "never-rank", "no-reference-coverage", "single-gene",
           "species-disagreement", "species-tie", "unconfigured-kingdom");
 
   private Fixtures() {}

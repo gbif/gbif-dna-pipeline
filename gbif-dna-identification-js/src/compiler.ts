@@ -4,6 +4,7 @@ import type { Policy } from './policy.js';
 import { writeRemarks } from './remarks.js';
 import { distinct, MatchSelector } from './selector.js';
 import {
+  normaliseHit,
   RANK_ORDER,
   type BasedOn,
   type ClassificationResult,
@@ -302,7 +303,7 @@ export class ClassificationCompiler {
         targetGene: source?.targetGene ?? null,
         taxonomicScope: source?.taxonomicScope ?? null,
         citation: source?.citation ?? null,
-        hit: match.hit,
+        hit: normaliseHit(match.hit),
       }));
     }
     return [...byDataset.values()];

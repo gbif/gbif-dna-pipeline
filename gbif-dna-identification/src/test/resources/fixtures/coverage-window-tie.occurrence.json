@@ -1,0 +1,26 @@
+{
+  "gbifID": "5866785503",
+  "datasetKey": "5bb347b5-3e46-4da0-81d1-095a79c045d2",
+  "occurrenceID": "asv.5_EE0222_12s_mifish",
+  "basisOfRecord": "MACHINE_OBSERVATION",
+  "eventDate": "2023-04-21",
+  "countryCode": "NL",
+  "decimalLatitude": 52.95,
+  "decimalLongitude": 5.02,
+  "scientificName": "Clupea Linnaeus, 1758",
+  "taxonRank": "GENUS",
+  "kingdom": "Animalia",
+  "phylum": "Chordata",
+  "order": "Clupeiformes",
+  "family": "Clupeidae",
+  "genus": "Clupea",
+  "nucleotideSequence": [
+    {
+      "nucleotideSequenceID": "a19329b309d47e8fc6cb4f60ee5215fc",
+      "targetGene": "SSU_rRNA_12S_mitochondrial",
+      "verbatimTargetGene": "12S",
+      "sequenceLength": 193,
+      "invalid": false
+    }
+  ]
+}
