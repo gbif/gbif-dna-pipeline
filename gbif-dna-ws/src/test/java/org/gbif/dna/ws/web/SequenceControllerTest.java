@@ -9,7 +9,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.gbif.dna.core.SequenceProcessor;
+import org.gbif.dna.identification.DnaIdentifier;
 import org.gbif.dna.ws.config.DnaWsProperties;
+import org.gbif.dna.ws.identification.SequenceIdentificationService;
 import org.gbif.dna.lookup.SequenceLookupService;
 import org.gbif.dna.lookup.SequenceHits;
 import org.gbif.dna.lookup.VsearchHitsStore;
@@ -44,7 +46,33 @@ class SequenceControllerTest {
     SequenceProcessor sequenceProcessor() {
       return new SequenceProcessor();
     }
+
+    // The real rules, not a mock: the point of these tests is that a response carries the
+    // identification the library actually computes from the stored hits.
+    @Bean
+    DnaIdentifier dnaIdentifier() {
+      return DnaIdentifier.builder().build();
+    }
+
+    @Bean
+    SequenceIdentificationService sequenceIdentificationService(
+        DnaIdentifier identifier, ObjectMapper mapper) {
+      return new SequenceIdentificationService(identifier, mapper);
+    }
   }
+
+  /**
+   * One stored hit, with the reference-header columns a real row carries. 99.5% identity on
+   * 12S clears that gene's species floor (98), so this row supports a species call.
+   */
+  private static final String HIT_ROW = """
+      [{"hitRank": 1, "target": "REF1|ACC1|Clupea harengus", "identity": 99.5,
+        "alnLen": 500, "mismatches": 2, "gapOpens": 0, "qcov": 100.0,
+        "refId": "REF1", "accessionNumber": "ACC1",
+        "scientificName": "Clupea harengus", "taxonRank": "species",
+        "dataset": "midori2_12s", "targetGene": "SSU_rRNA_12S_mitochondrial",
+        "kingdom": "Animalia", "genus": "Clupea", "species": "Clupea harengus"}]
+      """;
 
   private static final String SEQ = "ACGTACGTACGTACGTAAACCCGGGTTT";
   private static final String ID = new SequenceProcessor().processOneSequence(SEQ).nucleotideSequenceID();
@@ -57,7 +85,7 @@ class SequenceControllerTest {
     SequenceHits hits =
         new SequenceHits(
             ID, 1, "udb1", "2.30", "2026-12-02T10:00:00.000Z",
-            new ObjectMapper().readTree("[{\"hitRank\":1,\"target\":\"t1\",\"identity\":99.5}]"));
+            new ObjectMapper().readTree(HIT_ROW));
     when(store.get(anyString())).thenReturn(Optional.empty());
     when(store.get(ID)).thenReturn(Optional.of(hits));
     when(store.getAll(anyCollection())).thenReturn(Map.of(ID, hits));
@@ -72,7 +100,11 @@ class SequenceControllerTest {
         .andExpect(jsonPath("$.processing.sequence").value(SEQ))
         .andExpect(jsonPath("$.processing.rawSequence").doesNotExist())
         .andExpect(jsonPath("$.hits.hitCount").value(1))
-        .andExpect(jsonPath("$.hits.hits[0].target").value("t1"));
+        .andExpect(jsonPath("$.hits.hits[0].scientificName").value("Clupea harengus"))
+        .andExpect(jsonPath("$.identification.scientificName").value("Clupea harengus"))
+        .andExpect(jsonPath("$.identification.taxonRank").value("species"))
+        .andExpect(jsonPath("$.identification.genus").value("Clupea"))
+        .andExpect(jsonPath("$.identification.basedOn[0].dataset").value("midori2_12s"));
   }
 
   @Test
@@ -83,7 +115,8 @@ class SequenceControllerTest {
     mvc.perform(get("/sequence/lookup").param("sequence", "GGGGGGGGCCCCCCCC"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.found").value(false))
-        .andExpect(jsonPath("$.hits").doesNotExist());
+        .andExpect(jsonPath("$.hits").doesNotExist())
+        .andExpect(jsonPath("$.identification").doesNotExist());
   }
 
   @Test
@@ -96,7 +129,14 @@ class SequenceControllerTest {
 
   @Test
   void byId() throws Exception {
-    mvc.perform(get("/sequence/" + ID)).andExpect(status().isOk()).andExpect(jsonPath("$.udbVersion").value("udb1"));
+    mvc.perform(get("/sequence/" + ID))
+        .andExpect(status().isOk())
+        // every key SequenceHits had keeps its name and place; identification is additive
+        .andExpect(jsonPath("$.nucleotideSequenceID").value(ID))
+        .andExpect(jsonPath("$.udbVersion").value("udb1"))
+        .andExpect(jsonPath("$.hitCount").value(1))
+        .andExpect(jsonPath("$.hits[0].scientificName").value("Clupea harengus"))
+        .andExpect(jsonPath("$.identification.scientificName").value("Clupea harengus"));
     mvc.perform(get("/sequence/0123456789abcdef0123456789abcdef")).andExpect(status().isNotFound());
     mvc.perform(get("/sequence/not-an-md5")).andExpect(status().isBadRequest());
   }
