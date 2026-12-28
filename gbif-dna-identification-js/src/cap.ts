@@ -21,9 +21,10 @@ export class IdentityCap {
    * `never` is skipped too, so the walk continues to the next rank the reference states rather
    * than stopping at genus — "never" blocks the rank it is set on, not the ranks above it.
    *
-   * `null` when no stated rank is supported, which leaves the match uncapped. Unreachable on
-   * real references, since the ranks above family carry no floors and every source states at
-   * least a domain; flooring every rank at `never` would reach it.
+   * `null` when no stated rank is supported at all, which `apply` turns into no identification
+   * rather than into an uncapped match. Reached when a reference states few ranks and every one
+   * of them is floored out: a species-only 18S reference under a `species: never` floor has
+   * nothing left to fall back to.
    */
   supportedRank(match: Match, floors: FloorsByRank): Rank | null {
     const identity = identityOf(match);
@@ -52,15 +53,23 @@ export class IdentityCap {
    * publisher made the answer depend on which occurrence you asked through, for identical
    * evidence. A floor is in any case a statement about the marker that was sequenced, and the
    * reference row names it unambiguously.
+   *
+   * **`null` when the identity supports no stated rank at all**, which is not the same as "no
+   * cap applies". Returning the match unchanged there would keep the call at the very rank the
+   * policy had just rejected, making the floor advisory. The caller turns `null` into no
+   * identification for that sequence.
+   *
+   * **Ranks are compared taxonomically, not by position among the eight columns.** `taxonRank`
+   * ranges wider than the lineage columns: boldistilled_coi states `subspecies`, `subfamily`
+   * and `tribe`. Looking the asserted rank up in `RANK_ORDER` gave -1 for all three and bailed
+   * out, so a `subspecies` call whose identity supported only genus kept its subspecies name.
    */
-  apply(match: Match): Match {
+  apply(match: Match): Match | null {
     const floors = this.policy.floorsFor(match.hit.targetGene, match.lineage.kingdom);
     const supported = this.supportedRank(match, floors);
-    if (supported === null) return match;
+    if (supported === null) return null;
 
-    const from = RANK_ORDER.indexOf(match.taxonRank as Rank);
-    const to = RANK_ORDER.indexOf(supported);
-    if (from < 0 || to < 0 || to >= from) return match;      // never promotes
+    if (!this.policy.deeperThan(match.taxonRank, supported)) return match;   // never promotes
 
     const givenUp = match.taxonRank as Rank;
     return {

@@ -64,9 +64,10 @@ final class IdentityCap {
    * reference states rather than stopping at genus — "never" blocks the rank it is set on,
    * not the ranks above it.
    *
-   * <p>Empty when no stated rank is supported, which leaves the match uncapped.
-   * Unreachable on real references, since the ranks above family carry no floors and every
-   * source states at least a domain; flooring every rank at {@code never} would reach it.
+   * <p>Empty when no stated rank is supported at all, which {@link #apply} turns into no
+   * identification rather than into an uncapped match. Reached when a reference states few
+   * ranks and every one of them is floored out: a species-only 18S reference under a
+   * {@code species: never} floor has nothing left to fall back to.
    */
   java.util.Optional<Rank> supportedRank(Match match, Map<Rank, RankFloor> floors) {
     double identity = match.identity();
@@ -84,6 +85,20 @@ final class IdentityCap {
 
   /**
    * Cap a match at the rank its identity supports, if that is shallower.
+   *
+   * <p><b>Empty when the identity supports no stated rank at all</b>, which is not the same
+   * as "no cap applies". Returning the match unchanged there would keep the call at the very
+   * rank the policy had just rejected — the floor would read as advisory. The caller turns
+   * an empty result into no identification for that sequence.
+   *
+   * <p><b>Ranks are compared taxonomically, not by position among the eight columns.</b>
+   * {@code taxonRank} ranges wider than the lineage columns: boldistilled_coi states
+   * {@code subspecies}, {@code subfamily} and {@code tribe}. Looking the asserted rank up in
+   * {@link Ranks#ORDER} returned -1 for all three and the method then bailed out, so a
+   * {@code subspecies} call whose identity supported only genus kept its subspecies name —
+   * the cap was skipped by exactly the rows that are most specific. An asserted rank that
+   * cannot be placed at all ({@code unranked}) still caps nothing, since there is no claim
+   * to walk back.
    *
    * <p>{@code cappedFrom.floor} is the floor of the rank being given up, which is what
    * makes the two kinds of cap distinguishable downstream: a number means the evidence did
@@ -106,19 +121,17 @@ final class IdentityCap {
    * now gets COII floors. That is correct, because the floor describes the match, but it is
    * a change of meaning and not a refactor.
    */
-  Match apply(Match match) {
+  java.util.Optional<Match> apply(Match match) {
     Map<Rank, RankFloor> floors =
         floorsFor(match.targetGene(), match.lineage().at(Rank.KINGDOM).orElse(null));
 
     java.util.Optional<Rank> supported = supportedRank(match, floors);
-    if (supported.isEmpty()) return match;
+    if (supported.isEmpty()) return java.util.Optional.empty();
 
-    int from = match.taxonRank() == null ? -1 : Ranks.indexOf(match.taxonRank());
-    int to = Ranks.indexOf(supported.get());
-    if (from < 0 || to < 0 || to >= from) return match;   // never promotes
+    Rank asserted = match.taxonRank();
+    if (!Ranks.deeperThan(asserted, supported.get())) return java.util.Optional.of(match);
 
-    return match.withCap(supported.get(), new CappedFrom(
-        match.taxonRank(), match.scientificName(), floors.get(match.taxonRank()),
-        match.identity()));
+    return java.util.Optional.of(match.withCap(supported.get(), new CappedFrom(
+        asserted, match.scientificName(), floors.get(asserted), match.identity())));
   }
 }

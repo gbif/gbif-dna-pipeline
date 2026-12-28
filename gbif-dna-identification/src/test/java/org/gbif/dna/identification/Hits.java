@@ -45,6 +45,7 @@ public final class Hits {
     private String genus;
     private String species;
     private String scientificName;
+    private String taxonRank;
 
     public Builder sequenceID(String v) { sequenceID = v; return this; }
     public Builder hitRank(int v) { hitRank = v; return this; }
@@ -64,6 +65,9 @@ public final class Hits {
     public Builder genus(String v) { genus = v; return this; }
     public Builder species(String v) { species = v; return this; }
     public Builder scientificName(String v) { scientificName = v; return this; }
+    /** Overrides the rank implied by the lineage: boldistilled_coi really does state
+     * {@code subspecies}, {@code subfamily} and {@code tribe} here. */
+    public Builder taxonRank(String v) { taxonRank = v; return this; }
 
     public Hit build() {
       String name = scientificName != null ? scientificName : species;
@@ -72,7 +76,7 @@ public final class Hits {
           "REF" + hitRank + "|ACC" + hitRank + "|" + (name == null ? "x" : name),
           identity, 500, mismatches, gapOpens, qcov, qcov, 1, 500, 1, 500,
           "REF" + hitRank, "ACC" + hitRank, name,
-          species != null ? "species" : "genus",
+          taxonRank != null ? taxonRank : (species != null ? "species" : "genus"),
           null, null, null, null, null, null, null, null, null,
           dataset, targetGene,
           domain, kingdom, phylum, clazz, order, family, genus, species,

@@ -33,6 +33,15 @@ export interface SequencePolicy {
   };
   /** Vocabulary concept names, for spelling a reference's gene the vocabulary's way. */
   geneVocabulary: string[];
+  /**
+   * Every placeable rank in taxonomic order, as name-parser orders them.
+   *
+   * Wider than `RANK_ORDER`, which is only the eight lineage columns. `taxonRank` is not
+   * restricted to those -- boldistilled_coi states `subspecies`, `subfamily` and `tribe` --
+   * so the cap needs to know that subspecies is below species while subfamily and tribe sit
+   * between family and genus. Generated, so the ordering has one owner.
+   */
+  rankOrder: string[];
 }
 
 /** A floor is a percentage, or the string `never`: "this rank is never asserted". */
@@ -74,6 +83,7 @@ export class Policy {
   private readonly floors: Map<string, { default: FloorsByRank; byKingdom: Map<string, FloorsByRank> }>;
   private readonly priorityGroups: Map<string, string[]>;
   private readonly expandedGroups: Map<string, Record<string, number>>;
+  private readonly rankDepth: Map<string, number>;
 
   constructor(sequence: SequencePolicy, referenceDatasets?: Record<string, ReferenceDataset>) {
     const genePriority = sequence.multiSequence?.genePriority;
@@ -95,6 +105,22 @@ export class Policy {
     this.priorityGroups = foldKeys(genePriority.byKingdom);
     this.expandedGroups = foldKeys(genePriority.expanded.byKingdom);
     this.genes = new Map(sequence.geneVocabulary.map((name) => [name.toLowerCase(), name]));
+    this.rankDepth = new Map((sequence.rankOrder ?? RANK_ORDER).map((r, i) => [r.toLowerCase(), i]));
+  }
+
+  /**
+   * True when `rank` sits strictly below `than` in the taxonomic order.
+   *
+   * A rank the generated order does not carry -- `unranked`, or anything absent -- is below
+   * nothing, so a comparison involving one is false and caps nothing. Mirrors
+   * `Ranks.deeperThan`, which is where the ordering comes from: only name-parser knows that
+   * subspecies is below species while subfamily and tribe sit between family and genus.
+   */
+  deeperThan(rank: string | null | undefined, than: string | null | undefined): boolean {
+    if (rank == null || than == null) return false;
+    const a = this.rankDepth.get(rank.toLowerCase());
+    const b = this.rankDepth.get(than.toLowerCase());
+    return a !== undefined && b !== undefined && a > b;
   }
 
   /** The vocabulary's spelling of a concept, or `null` if it has none. */

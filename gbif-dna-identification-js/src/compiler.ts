@@ -69,8 +69,14 @@ export class ClassificationCompiler {
     const topMatches = this.selector.rank(matches);
     if (topMatches.length === 0) return null;
 
+    // null when the best match's identity supports no rank its reference states. That is an
+    // absence of evidence, not a shallower call, so the sequence yields no identification at
+    // all -- the same outcome as having no matches, which the caller already handles.
+    const best = this.cap.apply(topMatches[0]!);
+    if (best === null) return null;
+
     const capped = [...topMatches];
-    capped[0] = this.cap.apply(topMatches[0]!);
+    capped[0] = best;
 
     const tied = this.selector.tiedWithBest(
       [...matches].sort((a, b) => (b.hit.identity ?? -Infinity) - (a.hit.identity ?? -Infinity)

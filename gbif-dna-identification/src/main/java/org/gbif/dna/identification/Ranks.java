@@ -3,6 +3,7 @@ package org.gbif.dna.identification;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.gbif.nameparser.api.Rank;
 
 /**
@@ -45,6 +46,44 @@ public final class Ranks {
   /** Position in {@link #ORDER}, or -1 when the rank is not one of the eight. */
   public static int indexOf(Rank rank) {
     return ORDER.indexOf(rank);
+  }
+
+  /**
+   * Every rank that can be placed in the taxonomic order, in that order.
+   *
+   * <p>Wider than {@link #ORDER} on purpose: {@code taxonRank} is not restricted to the eight
+   * lineage columns — boldistilled_coi states {@code subfamily}, {@code tribe} and
+   * {@code subspecies} — so comparing a match's asserted rank against a supported one needs
+   * the ranks in between, not just the columns.
+   *
+   * <p>Emitted into {@code context.json} so the JavaScript compares ranks the same way
+   * without carrying a copy of name-parser's enum.
+   */
+  public static final List<Rank> TAXONOMIC = Stream.of(Rank.values())
+      .filter(Ranks::placeable)
+      .toList();
+
+  /**
+   * True when a rank sits somewhere in the taxonomic order at all.
+   *
+   * <p>{@code unranked} and {@code other} do not. name-parser gives them the two highest
+   * ordinals in the enum, so reading ordinal as depth would place them below species — which
+   * is how "no rank stated" would silently become "deeper than species".
+   */
+  public static boolean placeable(Rank rank) {
+    return rank != null && rank.notOtherOrUnranked();
+  }
+
+  /**
+   * True when {@code rank} sits strictly below {@code than}.
+   *
+   * <p>Delegates to name-parser rather than to {@link #ORDER}, because the interesting cases
+   * are the ranks {@link #ORDER} leaves out: {@code subspecies} is below {@code species}
+   * while {@code subfamily} and {@code tribe} sit between {@code family} and {@code genus}.
+   * An unplaceable rank is below nothing, so a comparison involving one is always false.
+   */
+  public static boolean deeperThan(Rank rank, Rank than) {
+    return placeable(rank) && placeable(than) && than.higherThan(rank);
   }
 
   /** The ranks strictly below {@code rank} in {@link #ORDER}; empty when it is not in it. */

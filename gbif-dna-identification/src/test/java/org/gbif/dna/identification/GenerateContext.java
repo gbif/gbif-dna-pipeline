@@ -103,6 +103,14 @@ public final class GenerateContext {
           groups.set(kingdom, floorMap(mapper, byRank)));
     });
 
+    // Every rank that can be placed in the taxonomic order, in it. The JavaScript needs this
+    // to compare a match's asserted rank against the rank its identity supports: taxonRank
+    // ranges wider than the eight lineage columns (boldistilled_coi states subspecies,
+    // subfamily and tribe), and only name-parser knows where those sit. Emitting the order
+    // keeps that knowledge in one place instead of as a second hand-kept list.
+    ArrayNode rankOrder = root.putArray("rankOrder");
+    for (Rank rank : Ranks.TAXONOMIC) rankOrder.add(Ranks.wire(rank));
+
     ArrayNode vocabulary = root.putArray("geneVocabulary");
     GeneHierarchy.concepts().forEach(vocabulary::add);
 

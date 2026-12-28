@@ -102,8 +102,14 @@ class ClassificationCompiler {
     List<Match> topMatches = selector.rank(matches);
     if (topMatches.isEmpty()) return null;
 
+    // Empty when the best match's identity supports no rank its reference states. That is an
+    // absence of evidence, not a shallower call, so the sequence yields no identification at
+    // all -- the same outcome as having no matches, which is what the caller already handles.
+    java.util.Optional<Match> best = cap.apply(topMatches.get(0));
+    if (best.isEmpty()) return null;
+
     List<Match> capped = new ArrayList<>(topMatches);
-    capped.set(0, cap.apply(topMatches.get(0)));
+    capped.set(0, best.get());
 
     return new SequenceResult(nucleotideSequenceID,
         vocabularyGene(topMatches.get(0).targetGene()),
