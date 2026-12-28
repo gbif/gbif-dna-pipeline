@@ -99,6 +99,13 @@ class SequenceIdentificationServiceTest {
   }
 
   @Test
+  void aNullElementInTheHitsArrayCostsTheNameAndNothingElse() {
+    SequenceIdentificationService service = service(ReferenceDatasets.none());
+    assertNull(service.identify(ID, json("[null]")));
+    assertNull(service.identify(ID, json(ONE_HIT.replace("}]", "}, null]"))));
+  }
+
+  @Test
   void withoutAManifestAttributionIsTheBareDatasetName() {
     DnaClassification result = service(ReferenceDatasets.none()).identify(ID, json(ONE_HIT));
 

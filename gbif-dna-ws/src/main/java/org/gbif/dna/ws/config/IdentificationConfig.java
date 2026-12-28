@@ -57,7 +57,7 @@ public class IdentificationConfig {
    * name with no version or citation. Failing startup over attribution would take names away
    * to protect a citation, which is the wrong trade.
    */
-  private static ReferenceDatasets referenceDatasets(
+  static ReferenceDatasets referenceDatasets(
       String location, ResourceLoader resourceLoader, ObjectMapper mapper) {
     if (location == null || location.isBlank()) {
       LOG.warn("No dna.identification.referenceDatasets configured: identifications will "
@@ -67,6 +67,12 @@ public class IdentificationConfig {
     Resource resource = resourceLoader.getResource(location);
     try (InputStream in = resource.getInputStream()) {
       Map<String, ReferenceDataset> manifest = mapper.readValue(in, MANIFEST);
+      if (manifest == null) {
+        // A file holding JSON null reads as a null map, not an error: same fallback as unreadable.
+        LOG.warn("Reference manifest {} is empty (null): identifications will report bare "
+            + "dataset names", location);
+        return ReferenceDatasets.none();
+      }
       LOG.info("Reference manifest loaded from {}: {} datasets", location, manifest.size());
       return ReferenceDatasets.of(manifest);
     } catch (IOException e) {

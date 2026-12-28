@@ -63,6 +63,11 @@ public class SequenceIdentificationService {
     List<Hit> rows;
     try {
       rows = mapper.convertValue(hits, HIT_ROWS);
+      if (rows.contains(null)) {
+        // A JSON null in the array converts without complaint, into a null Hit the library
+        // would then dereference outside this guard. Treat it as the unreadable row it is.
+        throw new IllegalArgumentException("null element in hits array");
+      }
     } catch (IllegalArgumentException e) {
       // A row the records cannot be read into: the wrong type in a column, say. Only the name
       // is lost, and the hits are still served -- before identification existed this lookup
