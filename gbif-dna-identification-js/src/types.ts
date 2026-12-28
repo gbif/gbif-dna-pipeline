@@ -66,6 +66,8 @@ export interface Hit {
   udbVersion?: string | null;
   vsearchVersion?: string | null;
   runTs?: string | null;
+  /** What rows written by earlier runs call `refId`; read into it, never written. */
+  ID?: string | null;
   /** The adapter's aliases, added by `toMatch`. */
   qcovs?: number | null;
   gapOpenings?: number | null;
@@ -97,6 +99,8 @@ export const HIT_COLUMNS: readonly (keyof Hit)[] = [
 export function normaliseHit(hit: Hit): Hit {
   const out: Record<string, unknown> = {};
   for (const column of HIT_COLUMNS) out[column] = hit[column] ?? null;
+  // The Java reads ID into refId (@JsonAlias); rows from earlier runs carry only ID.
+  out['refId'] = hit.refId ?? hit.ID ?? null;
   return out as Hit;
 }
 
@@ -150,21 +154,25 @@ export interface ReferenceDataset {
 }
 
 export interface BasedOn extends ReferenceDataset {
-  dataset: string | null;
+  dataset?: string | null;
   hit: Hit;
 }
 
+/**
+ * Null fields are omitted, not written as null (the Java's `@JsonInclude(NON_NULL)`), so every
+ * field but `basedOn` and `remarks` may be absent: a species tie, for instance, has no `species`.
+ */
 export interface DnaClassification {
-  scientificName: string | null;
-  taxonRank: TaxonRank | null;
-  domain: string | null;
-  kingdom: string | null;
-  phylum: string | null;
-  class: string | null;
-  order: string | null;
-  family: string | null;
-  genus: string | null;
-  species: string | null;
+  scientificName?: string | null;
+  taxonRank?: TaxonRank | null;
+  domain?: string | null;
+  kingdom?: string | null;
+  phylum?: string | null;
+  class?: string | null;
+  order?: string | null;
+  family?: string | null;
+  genus?: string | null;
+  species?: string | null;
   basedOn: BasedOn[];
   remarks: string;
 }

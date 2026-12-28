@@ -34,7 +34,8 @@ final class IdentityCap {
    * {@code kingdom} is likewise the reference's own word, translated through the aliases,
    * because the byKingdom blocks are written in one vocabulary and the 26 sources are not.
    *
-   * <p>An unconfigured or unrecognised gene changes nothing: the global defaults stand.
+   * <p>An unconfigured or unrecognised gene changes nothing: the global defaults stand. An
+   * absent kingdom skips the taxon-group step, so the gene's own defaults apply.
    */
   Map<Rank, RankFloor> floorsFor(String targetGene, String kingdom) {
     Map<Rank, RankFloor> merged = new EnumMap<>(Rank.class);
@@ -45,6 +46,10 @@ final class IdentityCap {
     if (gene == null) return merged;                   // unconfigured gene: nothing changes
 
     merged.putAll(gene.defaults());
+    // No kingdom stated (MIDORI and GTDB leave it empty): the gene defaults stand. Checked
+    // here because the byKingdom map is a case-insensitive TreeMap, which throws on a null key
+    // as soon as it holds an entry.
+    if (kingdom == null || kingdom.isBlank()) return merged;
     Map<Rank, RankFloor> group = gene.byKingdom().get(policy.canonicalKingdom(kingdom));
     if (group != null) merged.putAll(group);
     return merged;

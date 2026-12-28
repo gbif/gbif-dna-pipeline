@@ -169,3 +169,37 @@ test('a real fixture round-trips through the published entry points', () => {
   assert.equal(result.classification?.scientificName, 'Clupea harengus');
   assert.equal(result.classification?.taxonRank, 'species');
 });
+
+test('a blank sequence id is not usable, as in the Java', () => {
+  const result = new DnaIdentifier().identify({
+    gbifID: '1',
+    nucleotideSequence: [{ nucleotideSequenceID: '  ' }],
+  }, { '  ': [hit()] });
+  assert.equal(result.classification, null);
+  assert.equal((result.diagnostics as { reason: string }).reason, 'NO_USABLE_SEQUENCES');
+});
+
+test('byKingdom lookups ignore case, as the Java TreeMaps do', () => {
+  const policy = policyFrom(null, GBIF_DEFAULTS);
+  assert.ok(policy.hasGroup('animalia'), 'an unaliased kingdom arrives in the reference casing');
+  assert.deepEqual(policy.genesFor('animalia'), policy.genesFor('Animalia'));
+  assert.equal(policy.priorityIndex('CytB', 'animalia'), policy.priorityIndex('CytB', 'Animalia'));
+  assert.notEqual(policy.priorityIndex('CytB', 'animalia'), Number.MAX_SAFE_INTEGER);
+});
+
+test('a policy without the expanded priority positions is refused up front', () => {
+  const stale = {
+    sequence: {
+      multiSequence: { rule: 'priority-then-demote', genePriority: { default: ['COI'], byKingdom: {} } },
+    },
+  } as unknown as Context;
+  assert.throws(() => new DnaIdentifier(stale), /expanded/);
+});
+
+test('a stored row that carries ID reports it as refId', () => {
+  const result = new DnaIdentifier().identify(
+    { gbifID: '1', nucleotideSequence: [{ nucleotideSequenceID: 'seq1' }] },
+    { seq1: [hit({ refId: undefined, ID: 'ACC1.1.<1.600' })] },
+  );
+  assert.equal(result.classification?.basedOn[0]?.hit.refId, 'ACC1.1.<1.600');
+});

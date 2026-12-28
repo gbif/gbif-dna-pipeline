@@ -190,7 +190,8 @@ class ClassificationCompiler {
 
     DnaClassification classification = DnaClassification.of(
         assertedName, assertedRank, best.lineage(), basedOn,
-        remarks.write(ordered, demotedTo, assertedRank, assertedName, priority.group()));
+        remarks.write(ordered, demotedTo, assertedRank, assertedName, priority.group(),
+            contributors.size() == ordered.size()));
 
     return new ClassificationResult(occurrence.gbifID(), classification,
         new Diagnostics.Resolved(

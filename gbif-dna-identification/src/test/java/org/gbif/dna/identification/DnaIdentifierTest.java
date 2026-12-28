@@ -81,4 +81,39 @@ class DnaIdentifierTest {
     assertEquals(Diagnostics.Unresolved.NO_USABLE_SEQUENCES,
         ((Diagnostics.Unresolved) result.diagnostics()).reason());
   }
+
+  @Test
+  void aNullEntryInTheSequenceListIsSkippedNotFatal() {
+    java.util.List<NucleotideSequence> sequences = new java.util.ArrayList<>();
+    sequences.add(null);                                  // as Jackson reads [null, {...}]
+    sequences.add(new NucleotideSequence("seq1", null, null, null, null, null));
+    Occurrence occurrence = new Occurrence(
+        "1", null, null, null, null, null, null, null, null, null, null, null, null, null,
+        null, null, null, sequences);
+
+    ClassificationResult result = IDENTIFIER.identify(occurrence, Map.of("seq1", List.of(
+        Hits.hit().species("Clupea harengus").genus("Clupea").build())));
+
+    assertEquals("Clupea harengus", result.classification().scientificName());
+  }
+
+  @Test
+  void aHitWithNoKingdomUsesTheGeneDefaultsWhenKingdomFloorsExist() {
+    // MIDORI and GTDB leave kingdom empty. With any kingdom-specific floor configured on the
+    // marker, looking up a null kingdom in the case-insensitive map used to throw.
+    SelectionPolicy base = SelectionPolicy.gbifDefaults();
+    SelectionPolicy policy = base.toBuilder()
+        .rankFloors(new SelectionPolicy.RankFloors(base.rankFloors().defaults(), Map.of(
+            "COI", new SelectionPolicy.RankFloors.GeneFloors(
+                Map.of(org.gbif.nameparser.api.Rank.SPECIES, RankFloor.of(97)),
+                Map.of("Animalia", Map.of(org.gbif.nameparser.api.Rank.SPECIES, RankFloor.of(99)))))))
+        .build();
+    DnaIdentifier identifier = DnaIdentifier.builder().policy(policy).build();
+
+    SequenceResult result = identifier.identify("seq1", List.of(
+        Hits.hit().identity(98).species("Clupea harengus").genus("Clupea").build()));
+
+    assertEquals("Clupea harengus", result.best().scientificName(),
+        "98% clears the COI default of 97; the Animalia override does not apply without a kingdom");
+  }
 }

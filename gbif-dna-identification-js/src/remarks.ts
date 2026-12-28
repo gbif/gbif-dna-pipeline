@@ -69,6 +69,8 @@ function capNote(ordered: SequenceResult[]): string {
 /**
  * @param demotedTo the multi-sequence demotion, or null when there was none
  * @param taxonGroup the kingdom whose gene-priority list was used, or null for the default
+ * @param allAgree whether every sequence supports the asserted taxon; false when the priority
+ *     winner was kept over sequences that say something else
  */
 export function writeRemarks(
   ordered: SequenceResult[],
@@ -76,6 +78,7 @@ export function writeRemarks(
   assertedRank: string | null,
   assertedName: string | null,
   taxonGroup: string | null,
+  allAgree: boolean,
 ): string {
   const matches = ordered.map(describe).join('; ');
   const note = capNote(ordered);
@@ -88,8 +91,17 @@ export function writeRemarks(
   if (demotedTo != null) {
     head = `${ordered.length} sequences matched and disagreed below ${demotedTo.rank}; `
       + `demoted to ${demotedTo.rank} ${demotedTo.name}.${note}`;
-  } else if (ordered.length > 1) {
+  } else if (ordered.length > 1 && allAgree) {
     head = `${ordered.length} sequences matched and agreed at ${assertedRank} ${assertedName}.${note}`;
+  } else if (ordered.length > 1) {
+    // Disagreement the rule did not demote for (see the Java RemarksWriter): calling it
+    // agreement hid the conflict from the reader.
+    const winner = ordered[0]!;
+    head = `${ordered.length} sequences matched and did not all agree; kept the `
+      + `highest-priority match, ${assertedRank} ${assertedName}`
+      + ` from ${winner.targetGene ?? 'an unstated gene'}`
+      + `${taxonGroup == null ? '' : ` by ${taxonGroup} gene priority`}`
+      + `.${note}`;
   } else {
     const winner = ordered[0]!;
     head = `${ordered.length} sequence(s) matched; selected `

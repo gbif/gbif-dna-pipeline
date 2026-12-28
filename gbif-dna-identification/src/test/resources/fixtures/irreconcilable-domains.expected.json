@@ -64,7 +64,7 @@
         }
       }
     ],
-    "remarks": "2 sequences matched and agreed at species Camponotus repens. Matches: [a0d0000000000000000000000000d0a0 (COI): Camponotus repens at 100% identity, 100% coverage, from boldistilled_coi; b0d0000000000000000000000000d0b0 (SSU_rRNA_16S_prokaryotic): Pseudomonas putida at 100% identity, 100% coverage, from gtdb_16s]"
+    "remarks": "2 sequences matched and did not all agree; kept the highest-priority match, species Camponotus repens from COI by Animalia gene priority. Matches: [a0d0000000000000000000000000d0a0 (COI): Camponotus repens at 100% identity, 100% coverage, from boldistilled_coi; b0d0000000000000000000000000d0b0 (SSU_rRNA_16S_prokaryotic): Pseudomonas putida at 100% identity, 100% coverage, from gtdb_16s]"
   },
   "diagnostics": {
     "selectorVersion": "pickBestMatch/2026-12-09",

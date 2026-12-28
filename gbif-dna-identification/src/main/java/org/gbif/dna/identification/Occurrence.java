@@ -38,6 +38,8 @@ public record Occurrence(
 
   public List<NucleotideSequence> usableSequences() {
     return nucleotideSequence == null ? List.of()
-        : nucleotideSequence.stream().filter(NucleotideSequence::usable).toList();
+        : nucleotideSequence.stream()
+            .filter(seq -> seq != null && seq.usable())   // JSON nulls survive Jackson
+            .toList();
   }
 }

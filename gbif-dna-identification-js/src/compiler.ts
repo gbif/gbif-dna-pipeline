@@ -110,7 +110,9 @@ export class ClassificationCompiler {
    */
   compile(occurrence: Occurrence, hitsBySequence: Record<string, Hit[]>): ClassificationResult {
     const sequences = (occurrence.nucleotideSequence ?? [])
-      .filter((e) => e != null && e.nucleotideSequenceID != null && e.invalid !== true);
+      // As the Java's NucleotideSequence.usable(): an id that is blank is no id at all.
+      .filter((e) => e != null && e.nucleotideSequenceID != null
+        && e.nucleotideSequenceID.trim() !== '' && e.invalid !== true);
 
     const perSequence: SequenceResult[] = [];
     for (const seq of sequences) {
@@ -187,7 +189,8 @@ export class ClassificationCompiler {
       genus: best.lineage.genus ?? null,
       species: best.lineage.species ?? null,
       basedOn,
-      remarks: writeRemarks(ordered, demotedTo, assertedRank, assertedName, priority.group),
+      remarks: writeRemarks(ordered, demotedTo, assertedRank, assertedName, priority.group,
+        contributors.length === ordered.length),
     });
 
     return {

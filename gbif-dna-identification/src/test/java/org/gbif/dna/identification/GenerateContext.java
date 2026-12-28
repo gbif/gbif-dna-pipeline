@@ -51,6 +51,15 @@ public final class GenerateContext {
   private GenerateContext() {}
 
   public static void main(String[] args) throws Exception {
+    String rendered = render();
+    Path out = Files.isDirectory(TARGET.getParent())
+        ? TARGET : Path.of("src/context.json");
+    Files.writeString(out, rendered, StandardCharsets.UTF_8);
+    System.out.println("wrote " + out + " (" + rendered.lines().count() + " lines)");
+  }
+
+  /** The file's content, exactly as written. {@code ContextJsonDriftTest} compares it. */
+  static String render() throws Exception {
     SelectionPolicy policy = SelectionPolicy.gbifDefaults();
     ObjectMapper mapper = new ObjectMapper();
     ObjectNode root = mapper.createObjectNode();
@@ -97,11 +106,7 @@ public final class GenerateContext {
     ArrayNode vocabulary = root.putArray("geneVocabulary");
     GeneHierarchy.concepts().forEach(vocabulary::add);
 
-    String rendered = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root) + "\n";
-    Path out = Files.isDirectory(TARGET.getParent())
-        ? TARGET : Path.of("src/context.json");
-    Files.writeString(out, rendered, StandardCharsets.UTF_8);
-    System.out.println("wrote " + out + " (" + rendered.lines().count() + " lines)");
+    return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root) + "\n";
   }
 
   private static ArrayNode strings(ObjectMapper mapper, List<String> values) {

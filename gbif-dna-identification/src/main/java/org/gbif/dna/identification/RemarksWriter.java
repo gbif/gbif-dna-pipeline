@@ -19,9 +19,11 @@ class RemarksWriter {
   /**
    * @param demotedTo the multi-sequence demotion, or null when there was none
    * @param taxonGroup the kingdom whose gene-priority list was used, or null for the default
+   * @param allAgree whether every sequence supports the asserted taxon; false when the
+   *     priority winner was kept over sequences that say something else
    */
   public String write(List<SequenceResult> ordered, Consensus demotedTo,
-      Rank assertedRank, String assertedName, String taxonGroup) {
+      Rank assertedRank, String assertedName, String taxonGroup, boolean allAgree) {
 
     String matches = ordered.stream().map(RemarksWriter::describe)
         .collect(Collectors.joining("; "));
@@ -36,9 +38,19 @@ class RemarksWriter {
       head = ordered.size() + " sequences matched and disagreed below "
           + Ranks.wire(demotedTo.rank()) + "; demoted to "
           + Ranks.wire(demotedTo.rank()) + " " + demotedTo.name() + "." + capNote;
-    } else if (ordered.size() > 1) {
+    } else if (ordered.size() > 1 && allAgree) {
       head = ordered.size() + " sequences matched and agreed at "
           + Ranks.wire(assertedRank) + " " + assertedName + "." + capNote;
+    } else if (ordered.size() > 1) {
+      // Disagreement the rule did not demote for: matches in different domains share no rank
+      // at all, and only a species-level contradiction triggers a demotion. Calling that
+      // agreement, which an earlier version did, hid the conflict from the reader.
+      SequenceResult winner = ordered.get(0);
+      head = ordered.size() + " sequences matched and did not all agree; kept the "
+          + "highest-priority match, " + Ranks.wire(assertedRank) + " " + assertedName
+          + " from " + (winner.targetGene() == null ? "an unstated gene" : winner.targetGene())
+          + (taxonGroup == null ? "" : " by " + taxonGroup + " gene priority")
+          + "." + capNote;
     } else {
       SequenceResult winner = ordered.get(0);
       head = ordered.size() + " sequence(s) matched; selected "

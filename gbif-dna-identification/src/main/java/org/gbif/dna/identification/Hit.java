@@ -1,5 +1,6 @@
 package org.gbif.dna.identification;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.EnumMap;
@@ -19,6 +20,9 @@ import org.gbif.nameparser.api.Rank;
  * selector follows blast6out ({@code qcovs}, {@code gapOpenings}). The JS carries both
  * names; here they are normalised once, in {@link #toMatch()}, and only the table's
  * names appear on this record.
+ *
+ * <p>{@code refId} is also read from {@code ID}, which is what rows written by earlier runs
+ * call the reference identifier. Without the alias those rows reported {@code refId: null}.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record Hit(
@@ -35,7 +39,7 @@ public record Hit(
     Integer qihi,
     Integer tilo,
     Integer tihi,
-    String refId,
+    @JsonAlias("ID") String refId,
     String accessionNumber,
     String scientificName,
     String taxonRank,
