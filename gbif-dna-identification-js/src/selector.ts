@@ -70,15 +70,24 @@ export class MatchSelector {
     if (ranked.length === 0) return [];
 
     const tied = this.tiedWithBest(ranked);
-    const species = distinct(tied, 'species');
 
-    // One species among the tied hits: the identification is as deep as it looks.
-    if (species.length <= 1) return ranked;
+    // No two tied hits differ anywhere: the identification is as deep as it looks.
+    if (!this.conflictAnywhere(tied)) return ranked;
 
     const consensus = this.consensusOf(tied);
-    if (consensus === null || consensus.rank === 'species') return ranked;
+    if (consensus === null) return ranked;
 
-    return [this.consensusMatch(ranked[0]!, consensus, tied, species), ...ranked];
+    // Only when the consensus is genuinely shallower than what is being asserted. Comparing
+    // against the asserted rank rather than against `species` matters in both directions: a
+    // taxonRank BELOW the deepest lineage column (boldistilled_coi states subspecies) is
+    // shallower than nothing in RANK_ORDER, so a species-level consensus still narrows it,
+    // while a consensus at the asserted rank itself changes nothing and must not be applied.
+    if (!this.policy.deeperThan(ranked[0]!.taxonRank, consensus.rank)) return ranked;
+
+    return [
+      this.consensusMatch(ranked[0]!, consensus, tied, distinct(tied, 'species')),
+      ...ranked,
+    ];
   }
 
   /**
@@ -139,16 +148,44 @@ export class MatchSelector {
    * single right answer: PR2's Obazoa spans animals, fungi and protists and is deliberately
    * absent from the map, so Obazoa against Animalia still breaks here.
    */
+  /**
+   * The distinct values these matches state at one rank, kingdom aliases folded.
+   *
+   * The single definition of "do these agree here", shared by `consensusOf` and
+   * `conflictAnywhere` so the walk that FINDS the consensus and the test that decides whether
+   * to look for one cannot drift apart.
+   */
+  valuesAt(members: Match[], rank: Rank): string[] {
+    const values = distinct(members, rank);
+    if (values.length > 1 && rank === 'kingdom') {
+      const canonical = [...new Set(values.map((v) => this.policy.canonicalKingdom(v) ?? v))];
+      if (canonical.length === 1) return canonical;
+    }
+    return values;
+  }
+
+  /**
+   * True when the matches state two different values at some rank.
+   *
+   * **This is what a conflict is, and the species count was only a proxy for it.** A rank a
+   * match does not state is not disagreement — `distinct` collects stated values only — so a
+   * genus-only reference tied with a species call conflicts if and only if it names a DIFFERENT
+   * genus. That keeps the long-standing rule that absent ranks are skipped rather than treated
+   * as dissent, while catching the case the species count missed: a rival in another genus that
+   * happens to carry no species was invisible, so whether a conflict counted depended on how
+   * complete the reference's lineage was rather than on the evidence. MIDORI leaves kingdom
+   * through order empty, so that completeness varies by source.
+   */
+  conflictAnywhere(members: Match[]): boolean {
+    return RANK_ORDER.some((rank) => this.valuesAt(members, rank).length > 1);
+  }
+
   consensusOf(members: Match[]): Consensus | null {
     let deepest: { rank: Rank; name: string } | null = null;
     const agreed: Partial<Record<Rank, string>> = {};
 
     for (const rank of RANK_ORDER) {
-      let values = distinct(members, rank);
-      if (values.length > 1 && rank === 'kingdom') {
-        const canonical = [...new Set(values.map((v) => this.policy.canonicalKingdom(v) ?? v))];
-        if (canonical.length === 1) values = canonical;
-      }
+      const values = this.valuesAt(members, rank);
       if (values.length === 1) {
         agreed[rank] = values[0]!;
         deepest = { rank, name: values[0]! };

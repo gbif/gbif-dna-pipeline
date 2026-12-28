@@ -171,14 +171,15 @@ class ClassificationCompiler {
     Match best = winner.best();
     Consensus demotedTo = null;
 
-    List<Match> winners = ordered.stream().map(SequenceResult::best).toList();
-    Set<String> speciesAcross = MatchSelector.distinct(winners, Rank.SPECIES);
+    List<Match> contenders = contenders(ordered, priority);
 
     if (policy.multiSequence().rule() == SelectionPolicy.Rule.PRIORITY_THEN_DEMOTE
-        && ordered.size() > 1 && speciesAcross.size() > 1) {
-      Optional<Consensus> consensus = selector.consensusOf(winners);
-      if (consensus.isPresent() && consensus.get().rank() != Rank.SPECIES) {
-        best = selector.consensusMatch(best, consensus.get(), winners, speciesAcross);
+        && contenders.size() > 1 && selector.conflictAnywhere(contenders)) {
+      Optional<Consensus> consensus = selector.consensusOf(contenders);
+      if (consensus.isPresent()
+          && Ranks.deeperThan(best.taxonRank(), consensus.get().rank())) {
+        best = selector.consensusMatch(best, consensus.get(), contenders,
+            MatchSelector.distinct(contenders, Rank.SPECIES));
         demotedTo = consensus.get();
       }
     }
@@ -238,6 +239,40 @@ class ClassificationCompiler {
       }
     }
     return new PriorityList(null, genePriority.defaults());
+  }
+
+  /**
+   * The winner, plus every other sequence its gene priority does not actually beat.
+   *
+   * <p><b>Gene priority is a reason to prefer one sequence, and where it speaks it settles
+   * the matter.</b> A COI call outranking a CytB one is a deliberate statement that COI is
+   * the better evidence for this group, so a disagreement below it does not demote: the
+   * remarks say the highest-priority match was kept, and the lower-priority sequence is
+   * reported rather than acted on.
+   *
+   * <p>Where it does NOT speak, there is nothing to prefer and a conflict is just a conflict,
+   * so the occurrence demotes exactly as a single sequence would. Equal position is the test,
+   * and it covers two cases rather than one:
+   *
+   * <ul>
+   *   <li>Neither gene is listed, so both score {@code Long.MAX_VALUE} and the sort fell
+   *       through to identity. Identity is not a preference between markers.
+   *   <li>Both resolve to the SAME listed concept. A listed concept matches its descendants,
+   *       so {@code ITS1} and {@code ITS2} both score the position of an {@code ITS_region}
+   *       entry — position 1 in the shipped default list and 0 for Fungi. Two ITS sequences
+   *       are therefore ordered by identity too, with no preference expressed.
+   * </ul>
+   *
+   * <p>So this returns the winner alone whenever priority genuinely ranked it first, and the
+   * whole equal-priority group otherwise.
+   */
+  private List<Match> contenders(List<SequenceResult> ordered, PriorityList priority) {
+    long winning = priorityIndex(ordered.get(0).targetGene(), priority.genes());
+    List<Match> out = new ArrayList<>();
+    for (SequenceResult entry : ordered) {
+      if (priorityIndex(entry.targetGene(), priority.genes()) == winning) out.add(entry.best());
+    }
+    return List.copyOf(out);
   }
 
   /**

@@ -41,13 +41,22 @@ class MatchSelector {
     if (ranked.isEmpty()) return List.of();
 
     List<Match> tied = tiedWithBest(ranked);
-    Set<String> species = distinct(tied, Rank.SPECIES);
 
-    // One species among the tied hits: the identification is as deep as it looks.
-    if (species.size() <= 1) return List.copyOf(ranked);
+    // No two tied hits differ anywhere: the identification is as deep as it looks.
+    if (!conflictAnywhere(tied)) return List.copyOf(ranked);
 
     Optional<Consensus> consensus = consensusOf(tied);
-    if (consensus.isEmpty() || consensus.get().rank() == Rank.SPECIES) return List.copyOf(ranked);
+    if (consensus.isEmpty()) return List.copyOf(ranked);
+
+    // Only when the consensus is genuinely shallower than what is being asserted. Comparing
+    // against the asserted rank rather than against SPECIES matters in both directions: a
+    // taxonRank BELOW the deepest lineage column (boldistilled_coi states subspecies) is
+    // shallower than nothing in ORDER, so a species-level consensus still narrows it, while
+    // a consensus at the asserted rank itself changes nothing and must not be applied.
+    if (!Ranks.deeperThan(ranked.get(0).taxonRank(), consensus.get().rank())) {
+      return List.copyOf(ranked);
+    }
+    Set<String> species = distinct(tied, Rank.SPECIES);
 
     List<Match> out = new ArrayList<>(ranked.size() + 1);
     out.add(consensusMatch(ranked.get(0), consensus.get(), tied, species));
@@ -156,12 +165,7 @@ class MatchSelector {
     Lineage agreed = Lineage.empty();                  // every rank down to the consensus
 
     for (Rank rank : Ranks.ORDER) {
-      Set<String> values = distinct(members, rank);
-      if (values.size() > 1 && rank == Rank.KINGDOM) {
-        Set<String> canonical = new LinkedHashSet<>();
-        for (String value : values) canonical.add(policy.canonicalKingdom(value));
-        if (canonical.size() == 1) values = canonical;
-      }
+      Set<String> values = valuesAt(members, rank);
       if (values.size() == 1) {
         String name = values.iterator().next();
         agreed = agreed.with(rank, name);
@@ -173,6 +177,43 @@ class MatchSelector {
     // `agreed` grew after the Consensus was built, so restate it with the final lineage.
     return deepest == null ? Optional.empty()
         : Optional.of(new Consensus(deepest.rank(), deepest.name(), agreed));
+  }
+
+  /**
+   * The distinct values these matches state at one rank, kingdom aliases folded.
+   *
+   * <p>The single definition of "do these agree here", shared by {@link #consensusOf} and
+   * {@link #conflictAnywhere} so the walk that FINDS the consensus and the test that decides
+   * whether to look for one cannot drift apart.
+   */
+  Set<String> valuesAt(List<Match> members, Rank rank) {
+    Set<String> values = distinct(members, rank);
+    if (values.size() > 1 && rank == Rank.KINGDOM) {
+      Set<String> canonical = new LinkedHashSet<>();
+      for (String value : values) canonical.add(policy.canonicalKingdom(value));
+      if (canonical.size() == 1) values = canonical;
+    }
+    return values;
+  }
+
+  /**
+   * True when the matches state two different values at some rank.
+   *
+   * <p><b>This is what a conflict is, and the species count was only a proxy for it.</b> A
+   * rank a match does not state is not disagreement — {@link #distinct} collects stated
+   * values only — so a genus-only reference tied with a species call conflicts if and only if
+   * it names a DIFFERENT genus. That keeps the long-standing rule that absent ranks are
+   * skipped rather than treated as dissent, while catching the case the species count missed:
+   * a rival in another genus that happens to carry no species was invisible, so whether a
+   * conflict counted depended on how complete the reference's lineage was rather than on the
+   * evidence. MIDORI leaves kingdom through order empty, so that completeness varies by
+   * source.
+   */
+  public boolean conflictAnywhere(List<Match> members) {
+    for (Rank rank : Ranks.ORDER) {
+      if (valuesAt(members, rank).size() > 1) return true;
+    }
+    return false;
   }
 
   /** Distinct non-empty values of one rank across matches. Insertion-ordered, as JS Set is. */

@@ -161,14 +161,14 @@ export class ClassificationCompiler {
     let best = winner.topMatches[0]!;
     let demotedTo: Consensus | null = null;
 
-    const winners = ordered.map((e) => e.topMatches[0]!);
-    const speciesAcross = distinct(winners, 'species');
+    const contenders = this.contenders(ordered, priority);
 
     if (this.policy.sequence.multiSequence.rule === 'priority-then-demote'
-        && ordered.length > 1 && speciesAcross.length > 1) {
-      const consensus = this.selector.consensusOf(winners);
-      if (consensus !== null && consensus.rank !== 'species') {
-        best = this.selector.consensusMatch(best, consensus, winners, speciesAcross);
+        && contenders.length > 1 && this.selector.conflictAnywhere(contenders)) {
+      const consensus = this.selector.consensusOf(contenders);
+      if (consensus !== null && this.policy.deeperThan(best.taxonRank, consensus.rank)) {
+        best = this.selector.consensusMatch(
+          best, consensus, contenders, distinct(contenders, 'species'));
         demotedTo = consensus;
       }
     }
@@ -249,6 +249,29 @@ export class ClassificationCompiler {
    * name instead, which is also what happens when the asserted rank is outside the eight
    * lineage columns.
    */
+  /**
+   * The winner, plus every other sequence its gene priority does not actually beat.
+   *
+   * **Gene priority is a reason to prefer one sequence, and where it speaks it settles the
+   * matter.** A COI call outranking a 12S one is a deliberate statement that COI is the better
+   * evidence for this group — both are listed for Animalia, at positions 0 and 3 — so a
+   * disagreement below it does not demote: the remarks say the highest-priority match was kept,
+   * and the lower-priority sequence is reported rather than acted on.
+   *
+   * Where it does NOT speak there is nothing to prefer, and a conflict is just a conflict, so
+   * the occurrence demotes exactly as a single sequence would. Equal position is the test, and
+   * it covers two cases rather than one: neither gene listed, so both sort last and the order
+   * fell through to identity, which is not a preference between markers; or both resolving to
+   * the SAME listed concept, since a listed concept matches its descendants — `ITS1` and `ITS2`
+   * both score the position of an `ITS_region` entry, 1 in the default list and 0 for Fungi.
+   */
+  private contenders(ordered: SequenceResult[], priority: { group: string | null }): Match[] {
+    const winning = this.policy.priorityIndex(ordered[0]!.targetGene, priority.group);
+    return ordered
+      .filter((e) => this.policy.priorityIndex(e.targetGene, priority.group) === winning)
+      .map((e) => e.topMatches[0]!);
+  }
+
   private agreeing(
     ordered: SequenceResult[], assertedRank: string | null, assertedName: string | null,
     best: Match,
