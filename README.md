@@ -12,7 +12,7 @@ A Spark-based pipeline for processing and cleaning DNA/RNA sequences, with suppo
 | `gbif-dna-spark-hbase` | Spark jobs exporting results to salted HBase tables via HFile bulk load |
 | `gbif-dna-lookup` | Library: clean, hash and look up a sequence's vsearch hits in HBase, in-process (`SequenceLookupService`) |
 | `gbif-dna-identification` | Library: turn a sequence's vsearch hits into a taxonomic identification (`DnaIdentifier`). Spring-free, `name-parser-api` its only dependency, so it can be provided to Spark at runtime |
-| `gbif-dna-ws` | Web service exposing `gbif-dna-lookup` over HTTP |
+| `gbif-dna-ws` | Web service exposing `gbif-dna-lookup` over HTTP, with the identification from `gbif-dna-identification` on every response |
 | `gbif-dna-lookup-js` | npm package `@gbif/dna-lookup`: the lookup for Node apps (TypeScript), over the HBase REST gateway or `gbif-dna-ws`. Built with npm through Maven, see its [README](gbif-dna-lookup-js/README.md) |
 | `gbif-dna-identification-js` | npm package `@gbif/dna-identification`: the identification for Node apps and for pragma's single-script runner. Derived from `gbif-dna-identification`, with a parity test against the vectors it generates, see its [README](gbif-dna-identification-js/README.md) |
 
@@ -162,13 +162,44 @@ hashes it into its `nucleotideSequenceID` and reads its vsearch hits from the HB
 | `POST /sequence/lookup` | body: plain text sequence (a leading FASTA header is ignored) or JSON `{"sequence": "..."}` |
 | `GET /sequence/lookup?sequence=...` | same, for short sequences |
 | `POST /sequence/lookup/batch` | JSON array of sequences (max `dna.maxBatchSize`, default 1000), one HBase multi-get |
-| `GET /sequence/{nucleotideSequenceID}` | hits for a known id; 404 if absent |
+| `GET /sequence/{nucleotideSequenceID}` | hits and identification for a known id; 404 if absent |
 | `POST /sequence/batch` | JSON array of nucleotideSequenceIDs (max `dna.maxBatchSize`), one HBase multi-get; one result per id in request order, `found: false` when absent |
 | `/actuator/health/liveness`, `/actuator/health/readiness` | readiness includes HBase |
 
 A lookup returns `nucleotideSequenceID`, `found`, the cleaning result and metrics (`processing`) and, when found,
 `hits` (`hitCount`, `udbVersion`, `vsearchVersion`, `runTs` and the hits JSON array). HBase being unreachable
 returns 503.
+
+### The identification
+
+Every response also carries an `identification`: the name the stored hits support, with `taxonRank`, the lineage
+down to the asserted rank, `basedOn` (the references behind it) and `remarks`. It is produced by
+`gbif-dna-identification` with `SelectionPolicy.gbifDefaults()` — **the same library and the same rules the Spark
+selection step applies**, so this endpoint answers "what would the pipeline call this sequence?" rather than
+approximating it.
+
+The key is omitted when there is no identification to make: the sequence is not in the store, or it was searched
+and matched nothing. The two are told apart by `found`.
+
+```jsonc
+{
+  "nucleotideSequenceID": "…", "found": true,
+  "identification": {
+    "scientificName": "Clupea harengus", "taxonRank": "species",
+    "kingdom": "Animalia", "genus": "Clupea", "species": "Clupea harengus",
+    "basedOn": [{ "dataset": "midori2_12s", "version": "GB263", "hit": { … } }],
+    "remarks": "…"
+  },
+  "processing": { … }, "hits": { … }
+}
+```
+
+Two settings, under `dna.identification`:
+
+| setting | |
+|---|---|
+| `enabled` | default true. False serves hits and no name — the lever to pull if the rank floors, which are **PROVISIONAL and have not been agreed**, turn out to be serving confident wrong answers |
+| `referenceDatasets` | optional Spring resource (`file:…`, `classpath:…`) holding the reference manifest: a JSON object keyed on the hit's `dataset` value, each entry `shortName`, `version`, `targetGene`, `taxonomicScope`, `citation`. It must follow the **deployed UDB**, which is why it is configuration and not compiled in. Unset, every `basedOn` reports a bare dataset name with no version or citation, logged at WARN on startup; identifications are otherwise unaffected |
 
 ```bash
 java -jar gbif-dna-ws/target/gbif-dna-ws-<version>.jar \

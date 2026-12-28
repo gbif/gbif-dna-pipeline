@@ -32,6 +32,15 @@
       <version>${project.version}</version>
     </dependency>
 
+    <!-- Turns those hits into a name. Deliberately not a dependency of gbif-dna-lookup:
+         lookup passes hits through as an opaque JsonNode, and composing the two here is
+         what lets this service identify without the Spark job gaining a web service. -->
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>gbif-dna-identification</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
