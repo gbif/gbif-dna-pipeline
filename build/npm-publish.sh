@@ -1,5 +1,7 @@
 #!/bin/bash -e
-# Publishes gbif-dna-lookup-js (@gbif/dna-lookup) to the npm registry, versioned from the Maven version.
+# Publishes the npm modules (@gbif/dna-lookup, @gbif/dna-identification) to the npm registry,
+# versioned from the Maven version. Both share the reactor's one version, because the Jenkins release
+# runs with -DprocessAllModules=true.
 #
 #   build/npm-publish.sh <is-release> <maven-version>
 #
@@ -9,19 +11,32 @@
 #                      Jenkins provides the files with configFileProvider, credentials injected.
 #      NPM_USER / NPM_PASSWORD  instead of MAVEN_SETTINGS
 #      NPM_DRY_RUN=true  only show what would be published
+#      NPM_ONLY_MODULE=<module>  publish just that module (e.g. gbif-dna-identification-js), to retry one that failed
+#                      after an earlier module of the same release was already published
 #
 # package.json and package-lock.json keep the placeholder version 0.0.0-development in git; the version is set here
 # and both are restored after:
 #   release 1.4            -> 1.4.0                                 dist-tag latest
 #   snapshot 1.4-SNAPSHOT  -> 1.4.0-snapshot.20261215103000         dist-tag snapshot
 #   branch 1.4-FOO-SNAPSHOT-> 1.4.0-foo-snapshot.20261215103000     dist-tag snapshot-foo
-# Run after the Maven build: it uses the Node that frontend-maven-plugin installed into gbif-dna-lookup-js/node.
+# Run after the Maven build: it uses the Node that frontend-maven-plugin installed into each module's node/.
 
 IS_RELEASE=$1
 MAVEN_VERSION=$2
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MODULE_DIR="${ROOT_DIR}/gbif-dna-lookup-js"
+# Every npm module in the reactor. The Jenkinsfile passes only <is-release> and <maven-version>, so
+# adding one here is all it takes.
+MODULES=(gbif-dna-lookup-js gbif-dna-identification-js)
+
+# A release cannot republish a version, so a retry after a partial failure must skip what already went out
+if [[ -n "${NPM_ONLY_MODULE}" ]]; then
+  if [[ ! " ${MODULES[*]} " == *" ${NPM_ONLY_MODULE} "* ]]; then
+    echo "ERROR: NPM_ONLY_MODULE=${NPM_ONLY_MODULE} is not one of: ${MODULES[*]}"
+    exit 1
+  fi
+  MODULES=("${NPM_ONLY_MODULE}")
+fi
 
 if [[ -z "${MAVEN_VERSION}" || -z "${NPM_REGISTRY}" ]]; then
   echo "Usage: NPM_REGISTRY=... MAVEN_SETTINGS=settings.xml $0 <is-release> <maven-version>"
@@ -108,21 +123,19 @@ else
   DIST_TAG="snapshot${BRANCH:+-${BRANCH}}"
 fi
 
-# Node from frontend-maven-plugin; fall back to one on the PATH for manual use
-if [[ -x "${MODULE_DIR}/node/node" ]]; then
-  NPM=("${MODULE_DIR}/node/node" "${MODULE_DIR}/node/node_modules/npm/bin/npm-cli.js")
-  export PATH="${MODULE_DIR}/node:${PATH}"
-else
-  NPM=(npm)
-fi
-
 REGISTRY=${NPM_REGISTRY%/}/
 NPMRC=$(mktemp)
-# npm version rewrites both files; put them back as committed
-for f in package.json package-lock.json; do cp "${MODULE_DIR}/${f}" "${MODULE_DIR}/${f}.bak"; done
+
+# npm version rewrites both files; put them back as committed. One trap for every module, registered
+# before the first is touched, so an error part way through the loop still restores all of them.
 cleanup() {
   rm -f "${NPMRC}"
-  for f in package.json package-lock.json; do mv -f "${MODULE_DIR}/${f}.bak" "${MODULE_DIR}/${f}"; done
+  for m in "${MODULES[@]}"; do
+    for f in package.json package-lock.json; do
+      [[ -f "${ROOT_DIR}/${m}/${f}.bak" ]] && mv -f "${ROOT_DIR}/${m}/${f}.bak" "${ROOT_DIR}/${m}/${f}"
+    done
+  done
+  return 0
 }
 trap cleanup EXIT
 
@@ -134,8 +147,27 @@ trap cleanup EXIT
   echo "always-auth=true"
 } > "${NPMRC}"
 
-cd "${MODULE_DIR}"
-"${NPM[@]}" version "${NPM_VERSION}" --no-git-tag-version --allow-same-version > /dev/null
-echo "Publishing @gbif/dna-lookup@${NPM_VERSION} (dist-tag ${DIST_TAG}) to ${REGISTRY}"
-# prepublishOnly rebuilds dist
-"${NPM[@]}" publish --userconfig "${NPMRC}" --registry "${REGISTRY}" --tag "${DIST_TAG}" ${NPM_DRY_RUN:+--dry-run}
+for MODULE in "${MODULES[@]}"; do
+  MODULE_DIR="${ROOT_DIR}/${MODULE}"
+  [[ -f "${MODULE_DIR}/package.json" ]] || { echo "No ${MODULE}/package.json, skipping"; continue; }
+
+  # Node from frontend-maven-plugin; fall back to one on the PATH for manual use. Its directory goes first
+  # on PATH too: npm runs lifecycle scripts (prepublishOnly -> tsc) through a shell that looks up `node`.
+  if [[ -x "${MODULE_DIR}/node/node" ]]; then
+    NPM=(env "PATH=${MODULE_DIR}/node:${PATH}"
+         "${MODULE_DIR}/node/node" "${MODULE_DIR}/node/node_modules/npm/bin/npm-cli.js")
+  else
+    NPM=(npm)
+  fi
+
+  for f in package.json package-lock.json; do cp "${MODULE_DIR}/${f}" "${MODULE_DIR}/${f}.bak"; done
+
+  PACKAGE_NAME=$(cd "${MODULE_DIR}" && "${NPM[@]}" pkg get name | tr -d '"')
+
+  cd "${MODULE_DIR}"
+  "${NPM[@]}" version "${NPM_VERSION}" --no-git-tag-version --allow-same-version > /dev/null
+  echo "Publishing ${PACKAGE_NAME}@${NPM_VERSION} (dist-tag ${DIST_TAG}) to ${REGISTRY}"
+  # prepublishOnly rebuilds dist
+  "${NPM[@]}" publish --userconfig "${NPMRC}" --registry "${REGISTRY}" --tag "${DIST_TAG}" ${NPM_DRY_RUN:+--dry-run}
+  cd "${ROOT_DIR}"
+done

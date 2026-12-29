@@ -1,0 +1,93 @@
+{
+  "gbifID": "5866785503",
+  "classification": {
+    "scientificName": "Clupea_harengus",
+    "taxonRank": "species",
+    "domain": "Eukaryota",
+    "family": "Clupeidae",
+    "genus": "Clupea",
+    "species": "Clupea_harengus",
+    "basedOn": [
+      {
+        "dataset": "midori2_12s",
+        "shortName": "midori2",
+        "version": "GB269",
+        "targetGene": "SSU_rRNA_12S_mitochondrial",
+        "taxonomicScope": "Vertebrates (12S rRNA, GenBank-derived)",
+        "citation": "Machida RJ et al. (2017) MIDORI: a new reference database for the identification of organisms using cytoplasmic gene sequences. Mol. Ecol. Resour. 17(4):e12-e15. https://www.reference-midori.info",
+        "hit": {
+          "nucleotideSequenceID": "a19329b309d47e8fc6cb4f60ee5215fc",
+          "hitRank": 1,
+          "target": "OR380214.1.<1.172|OR380214.1|Clupea_harengus||||||species||||Eukaryota;Chordata;Actinopteri;Clupeiformes;Clupeidae;Clupea;Clupea_harengus|midori2_12s|ssu_rrna_12s_mitochondrial|Eukaryota|||||Clupeidae|Clupea|Clupea_harengus",
+          "identity": 100.0,
+          "alnLen": 172,
+          "mismatches": 0,
+          "gapOpens": 0,
+          "qcov": 89.1,
+          "tcov": 100.0,
+          "qilo": 22,
+          "qihi": 193,
+          "tilo": 1,
+          "tihi": 172,
+          "refId": "OR380214.1.<1.172",
+          "accessionNumber": "OR380214.1",
+          "scientificName": "Clupea_harengus",
+          "taxonRank": "species",
+          "decimalLatitude": null,
+          "decimalLongitude": null,
+          "typeStatus": null,
+          "catalogueNumber": null,
+          "identifiedBy": null,
+          "country": null,
+          "locality": null,
+          "basisOfRecord": null,
+          "higherClassification": "Eukaryota;Chordata;Actinopteri;Clupeiformes;Clupeidae;Clupea;Clupea_harengus",
+          "dataset": "midori2_12s",
+          "targetGene": "ssu_rrna_12s_mitochondrial",
+          "domain": "Eukaryota",
+          "kingdom": null,
+          "phylum": null,
+          "class": null,
+          "order": null,
+          "family": "Clupeidae",
+          "genus": "Clupea",
+          "species": "Clupea_harengus",
+          "udbVersion": "gbif_dna_taxonomy_annotation-20261202",
+          "vsearchVersion": "2.32.0_linux_x86_64",
+          "runTs": "2026-12-09T09:59:17.086Z",
+          "gapOpenings": 0,
+          "qcovs": 89.1
+        }
+      }
+    ],
+    "remarks": "1 sequence(s) matched; selected SSU_rRNA_12S_mitochondrial by Animalia gene priority. Matches: [a19329b309d47e8fc6cb4f60ee5215fc (SSU_rRNA_12S_mitochondrial): Clupea_harengus at 100% identity, 89.1% coverage, from midori2_12s]"
+  },
+  "diagnostics": {
+    "selectorVersion": "pickBestMatch/2026-12-09",
+    "taxonGroup": "Animalia",
+    "genePriority": [
+      "COI",
+      "CytB",
+      "LSU_rRNA_16S_mitochondrial",
+      "SSU_rRNA_12S_mitochondrial",
+      "SSU_rRNA_18S_eukaryotic"
+    ],
+    "selectedSequenceID": "a19329b309d47e8fc6cb4f60ee5215fc",
+    "selectedTargetGene": "SSU_rRNA_12S_mitochondrial",
+    "demotedTo": null,
+    "perSequence": [
+      {
+        "nucleotideSequenceID": "a19329b309d47e8fc6cb4f60ee5215fc",
+        "targetGene": "SSU_rRNA_12S_mitochondrial",
+        "scientificName": "Clupea_harengus",
+        "taxonRank": "species",
+        "identity": 100.0,
+        "qcov": 89.1,
+        "dataset": "midori2_12s",
+        "hitCount": 100,
+        "tiedReferenceCount": null,
+        "cappedFrom": null
+      }
+    ]
+  }
+}

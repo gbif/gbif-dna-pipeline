@@ -1,0 +1,100 @@
+{
+  "gbifID": "1413807517",
+  "classification": {
+    "scientificName": "Camponotus",
+    "taxonRank": "genus",
+    "kingdom": "Animalia",
+    "phylum": "Arthropoda",
+    "class": "Insecta",
+    "order": "Hymenoptera",
+    "family": "Formicidae",
+    "genus": "Camponotus",
+    "basedOn": [
+      {
+        "dataset": "boldistilled_coi",
+        "shortName": "boldistilled",
+        "version": "rolling",
+        "targetGene": "COI",
+        "taxonomicScope": "Animals (COI barcode, BOLD BIN clusters)",
+        "citation": "BOLDistilled: a curated and deduplicated reference database derived from BOLD Systems. https://www.boldsystems.org",
+        "hit": {
+          "nucleotideSequenceID": "e01c72165b9512aa2b5b9f864ba49528",
+          "hitRank": 1,
+          "target": "ASANO301-09|ASANO301-09|Camponotus_repens||||||species||||Animalia;Arthropoda;Insecta;Hymenoptera;Formicidae;Camponotus;Camponotus_repens|boldistilled_coi|coi||Animalia|Arthropoda|Insecta|Hymenoptera|Formicidae|Camponotus|Camponotus_repens",
+          "identity": 96.8,
+          "alnLen": 623,
+          "mismatches": 20,
+          "gapOpens": 0,
+          "qcov": 100,
+          "tcov": 98.1,
+          "qilo": 1,
+          "qihi": 623,
+          "tilo": 13,
+          "tihi": 635,
+          "accessionNumber": "ASANO301-09",
+          "scientificName": "Camponotus repens",
+          "decimalLatitude": null,
+          "decimalLongitude": null,
+          "typeStatus": null,
+          "catalogueNumber": null,
+          "identifiedBy": null,
+          "taxonRank": "species",
+          "country": null,
+          "locality": null,
+          "basisOfRecord": null,
+          "higherClassification": "Animalia;Arthropoda;Insecta;Hymenoptera;Formicidae;Camponotus;Camponotus repens",
+          "dataset": "boldistilled_coi",
+          "targetGene": "coi",
+          "domain": null,
+          "kingdom": "Animalia",
+          "phylum": "Arthropoda",
+          "class": "Insecta",
+          "order": "Hymenoptera",
+          "family": "Formicidae",
+          "genus": "Camponotus",
+          "species": "Camponotus repens",
+          "refId": "ASANO301-09",
+          "udbVersion": "gbif_dna_taxonomy_annotation/2026-09-30",
+          "vsearchVersion": "2.30.4",
+          "runTs": "2026-12-09T14:10:01+00:00",
+          "qcovs": 100,
+          "gapOpenings": 0
+        }
+      }
+    ],
+    "remarks": "1 sequence(s) matched; selected COI by Animalia gene priority. 1 of 1 was capped at the rank its identity supports. Matches: [e01c72165b9512aa2b5b9f864ba49528 (COI): Camponotus at 96.8% identity, 100% coverage, from boldistilled_coi, capped from species Camponotus repens (below the 97% floor)]"
+  },
+  "diagnostics": {
+    "selectorVersion": "pickBestMatch/2026-12-09",
+    "taxonGroup": "Animalia",
+    "genePriority": [
+      "COI",
+      "CytB",
+      "LSU_rRNA_16S_mitochondrial",
+      "SSU_rRNA_12S_mitochondrial",
+      "SSU_rRNA_18S_eukaryotic"
+    ],
+    "selectedSequenceID": "e01c72165b9512aa2b5b9f864ba49528",
+    "selectedTargetGene": "COI",
+    "demotedTo": null,
+    "perSequence": [
+      {
+        "nucleotideSequenceID": "e01c72165b9512aa2b5b9f864ba49528",
+        "targetGene": "COI",
+        "scientificName": "Camponotus",
+        "taxonRank": "genus",
+        "identity": 96.8,
+        "qcov": 100,
+        "dataset": "boldistilled_coi",
+        "hitCount": 14,
+        "tiedReferenceCount": null,
+        "cappedFrom": {
+          "rank": "species",
+          "name": "Camponotus repens",
+          "floor": 97,
+          "identity": 96.8
+        }
+      }
+    ]
+  }
+}

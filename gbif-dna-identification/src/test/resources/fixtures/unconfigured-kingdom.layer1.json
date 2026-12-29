@@ -1,0 +1,51 @@
+{
+  "0b0a0000000000000000000000000ba0": {
+    "hitCount": 2,
+    "topMatches": [
+      {
+        "scientificName": "Aus",
+        "taxonRank": "genus",
+        "domain": "Eukaryota",
+        "kingdom": "Obazoa",
+        "phylum": null,
+        "class": null,
+        "order": null,
+        "family": null,
+        "genus": "Aus",
+        "species": null,
+        "identity": 100,
+        "qcov": 100,
+        "mismatches": 0,
+        "gapOpens": 0,
+        "dataset": "pr2_18s",
+        "targetGene": "SSU_rRNA_18S_eukaryotic",
+        "tiedSpeciesCount": null,
+        "tiedGeneraCount": null,
+        "tiedReferenceCount": null,
+        "demotedFrom": null
+      },
+      {
+        "scientificName": "Aus",
+        "taxonRank": "genus",
+        "domain": "Eukaryota",
+        "kingdom": "Animalia",
+        "phylum": null,
+        "class": null,
+        "order": null,
+        "family": null,
+        "genus": "Aus",
+        "species": null,
+        "identity": 95,
+        "qcov": 100,
+        "mismatches": 30,
+        "gapOpens": 0,
+        "dataset": "pr2_18s",
+        "targetGene": "SSU_rRNA_18S_eukaryotic",
+        "tiedSpeciesCount": null,
+        "tiedGeneraCount": null,
+        "tiedReferenceCount": null,
+        "demotedFrom": null
+      }
+    ]
+  }
+}

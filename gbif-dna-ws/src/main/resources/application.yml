@@ -16,6 +16,16 @@ dna:
       "[hbase.client.operation.timeout]": "10000"
       "[hbase.client.meta.operation.timeout]": "10000"
       "[zookeeper.recovery.retry]": "1"
+  identification:
+    # Responses carry an "identification": the name the stored hits support, by the same
+    # rules and library version the pipeline uses. Off serves hits only — the switch exists
+    # because the policy's rank floors are marked PROVISIONAL and have not been agreed.
+    enabled: true
+    # Optional. A JSON object keyed on the hit's "dataset" value, giving shortName, version,
+    # targetGene, taxonomicScope and citation. Must follow the DEPLOYED UDB, which is why it
+    # is not compiled in. Unset, every basedOn reports a bare dataset name and no citation.
+    # e.g. DNA_IDENTIFICATION_REFERENCEDATASETS=file:/etc/gbif/reference-datasets.json
+    referenceDatasets:
   maxBatchSize: 1000
   # Bound per-request memory (cleaning copies the sequence several times)
   maxSequenceLength: 200000

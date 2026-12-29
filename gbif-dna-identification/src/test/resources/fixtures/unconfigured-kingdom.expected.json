@@ -1,0 +1,90 @@
+{
+  "gbifID": "9900000006",
+  "classification": {
+    "scientificName": "Aus",
+    "taxonRank": "genus",
+    "domain": "Eukaryota",
+    "kingdom": "Obazoa",
+    "genus": "Aus",
+    "basedOn": [
+      {
+        "dataset": "pr2_18s",
+        "shortName": "pr2",
+        "version": "5.1.0",
+        "targetGene": "SSU_rRNA_18S_eukaryotic",
+        "taxonomicScope": "Protists and algae (18S rRNA)",
+        "citation": "Guillou L et al. (2013) The Protist Ribosomal Reference database (PR2): a catalogue of unicellular eukaryote Small Sub-Unit rRNA sequences. Nucleic Acids Res. 41(D1):D597-D604. https://pr2-database.org",
+        "hit": {
+          "nucleotideSequenceID": "0b0a0000000000000000000000000ba0",
+          "hitRank": 1,
+          "target": "ACC1oba|ACC1oba|Aus",
+          "identity": 100,
+          "alnLen": 600,
+          "mismatches": 0,
+          "gapOpens": 0,
+          "qcov": 100,
+          "tcov": 95,
+          "qilo": 1,
+          "qihi": 600,
+          "tilo": 1,
+          "tihi": 600,
+          "refId": "ACC1oba",
+          "accessionNumber": "ACC1oba",
+          "scientificName": "Aus",
+          "decimalLatitude": null,
+          "decimalLongitude": null,
+          "typeStatus": null,
+          "catalogueNumber": null,
+          "identifiedBy": null,
+          "taxonRank": "genus",
+          "country": null,
+          "locality": null,
+          "basisOfRecord": null,
+          "higherClassification": null,
+          "dataset": "pr2_18s",
+          "targetGene": "SSU_rRNA_18S_eukaryotic",
+          "domain": "Eukaryota",
+          "kingdom": "Obazoa",
+          "phylum": null,
+          "class": null,
+          "order": null,
+          "family": null,
+          "genus": "Aus",
+          "species": null,
+          "udbVersion": "test/1",
+          "vsearchVersion": "2.30.4",
+          "runTs": "2026-12-09T00:00:00+00:00",
+          "qcovs": 100,
+          "gapOpenings": 0
+        }
+      }
+    ],
+    "remarks": "1 sequence(s) matched; selected SSU_rRNA_18S_eukaryotic. Matches: [0b0a0000000000000000000000000ba0 (SSU_rRNA_18S_eukaryotic): Aus at 100% identity, 100% coverage, from pr2_18s]"
+  },
+  "diagnostics": {
+    "selectorVersion": "pickBestMatch/2026-12-09",
+    "taxonGroup": null,
+    "genePriority": [
+      "COI",
+      "ITS_region",
+      "SSU_rRNA_16S_prokaryotic"
+    ],
+    "selectedSequenceID": "0b0a0000000000000000000000000ba0",
+    "selectedTargetGene": "SSU_rRNA_18S_eukaryotic",
+    "demotedTo": null,
+    "perSequence": [
+      {
+        "nucleotideSequenceID": "0b0a0000000000000000000000000ba0",
+        "targetGene": "SSU_rRNA_18S_eukaryotic",
+        "scientificName": "Aus",
+        "taxonRank": "genus",
+        "identity": 100,
+        "qcov": 100,
+        "dataset": "pr2_18s",
+        "hitCount": 2,
+        "tiedReferenceCount": null,
+        "cappedFrom": null
+      }
+    ]
+  }
+}

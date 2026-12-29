@@ -1,0 +1,109 @@
+{
+  "gbifID": "9900000001",
+  "classification": {
+    "scientificName": "Camponotus repens",
+    "taxonRank": "species",
+    "domain": "Eukaryota",
+    "kingdom": "Animalia",
+    "phylum": "Arthropoda",
+    "class": "Insecta",
+    "order": "Hymenoptera",
+    "family": "Formicidae",
+    "genus": "Camponotus",
+    "species": "Camponotus repens",
+    "basedOn": [
+      {
+        "dataset": "boldistilled_coi",
+        "shortName": "boldistilled",
+        "version": "rolling",
+        "targetGene": "COI",
+        "taxonomicScope": "Animals (COI barcode, BOLD BIN clusters)",
+        "citation": "BOLDistilled: a curated and deduplicated reference database derived from BOLD Systems. https://www.boldsystems.org",
+        "hit": {
+          "nucleotideSequenceID": "a1c0000000000000000000000000c01a",
+          "hitRank": 1,
+          "target": "ACC1rep|ACC1rep|Camponotus_repens",
+          "identity": 100.0,
+          "alnLen": 600,
+          "mismatches": 0,
+          "gapOpens": 0,
+          "qcov": 100.0,
+          "tcov": 95.0,
+          "qilo": 1,
+          "qihi": 600,
+          "tilo": 1,
+          "tihi": 600,
+          "refId": "ACC1rep",
+          "accessionNumber": "ACC1rep",
+          "scientificName": "Camponotus repens",
+          "taxonRank": "species",
+          "decimalLatitude": null,
+          "decimalLongitude": null,
+          "typeStatus": null,
+          "catalogueNumber": null,
+          "identifiedBy": null,
+          "country": null,
+          "locality": null,
+          "basisOfRecord": null,
+          "higherClassification": null,
+          "dataset": "boldistilled_coi",
+          "targetGene": "COI",
+          "domain": "Eukaryota",
+          "kingdom": "Animalia",
+          "phylum": "Arthropoda",
+          "class": "Insecta",
+          "order": "Hymenoptera",
+          "family": "Formicidae",
+          "genus": "Camponotus",
+          "species": "Camponotus repens",
+          "udbVersion": "test/1",
+          "vsearchVersion": "2.30.4",
+          "runTs": "2026-12-09T00:00:00+00:00",
+          "qcovs": 100.0,
+          "gapOpenings": 0
+        }
+      }
+    ],
+    "remarks": "2 sequences matched and did not all agree; kept the highest-priority match, species Camponotus repens from COI by Animalia gene priority. Matches: [a1c0000000000000000000000000c01a (COI): Camponotus repens at 100% identity, 100% coverage, from boldistilled_coi; b2c0000000000000000000000000c02b (SSU_rRNA_12S_mitochondrial): Camponotus maculatus at 100% identity, 100% coverage, from midori2_12s]"
+  },
+  "diagnostics": {
+    "selectorVersion": "pickBestMatch/2026-12-09",
+    "taxonGroup": "Animalia",
+    "genePriority": [
+      "COI",
+      "CytB",
+      "LSU_rRNA_16S_mitochondrial",
+      "SSU_rRNA_12S_mitochondrial",
+      "SSU_rRNA_18S_eukaryotic"
+    ],
+    "selectedSequenceID": "a1c0000000000000000000000000c01a",
+    "selectedTargetGene": "COI",
+    "demotedTo": null,
+    "perSequence": [
+      {
+        "nucleotideSequenceID": "a1c0000000000000000000000000c01a",
+        "targetGene": "COI",
+        "scientificName": "Camponotus repens",
+        "taxonRank": "species",
+        "identity": 100.0,
+        "qcov": 100.0,
+        "dataset": "boldistilled_coi",
+        "hitCount": 2,
+        "tiedReferenceCount": null,
+        "cappedFrom": null
+      },
+      {
+        "nucleotideSequenceID": "b2c0000000000000000000000000c02b",
+        "targetGene": "SSU_rRNA_12S_mitochondrial",
+        "scientificName": "Camponotus maculatus",
+        "taxonRank": "species",
+        "identity": 100.0,
+        "qcov": 100.0,
+        "dataset": "midori2_12s",
+        "hitCount": 2,
+        "tiedReferenceCount": null,
+        "cappedFrom": null
+      }
+    ]
+  }
+}

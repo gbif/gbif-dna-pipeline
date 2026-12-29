@@ -1,0 +1,97 @@
+{
+  "gbifID": "9900000004",
+  "classification": {
+    "scientificName": "Camponotus repens",
+    "taxonRank": "species",
+    "domain": "Eukaryota",
+    "kingdom": "Metazoa",
+    "phylum": "Arthropoda",
+    "class": "Insecta",
+    "order": "Hymenoptera",
+    "family": "Formicidae",
+    "genus": "Camponotus",
+    "species": "Camponotus repens",
+    "basedOn": [
+      {
+        "dataset": "unite_its",
+        "shortName": "unite",
+        "version": "10.0",
+        "targetGene": "ITS_region",
+        "taxonomicScope": "Fungi and other eukaryotes (ITS)",
+        "citation": "UNITE Community (2025). UNITE general FASTA release for eukaryotes. Version 19.02.2025. UNITE Community. https://doi.org/10.15156/BIO/2959336",
+        "hit": {
+          "nucleotideSequenceID": "f0a0000000000000000000000000f0a0",
+          "hitRank": 1,
+          "target": "ACC1rep|ACC1rep|Camponotus_repens",
+          "identity": 100,
+          "alnLen": 600,
+          "mismatches": 0,
+          "gapOpens": 0,
+          "qcov": 100,
+          "tcov": 95,
+          "qilo": 1,
+          "qihi": 600,
+          "tilo": 1,
+          "tihi": 600,
+          "refId": "ACC1rep",
+          "accessionNumber": "ACC1rep",
+          "scientificName": "Camponotus repens",
+          "decimalLatitude": null,
+          "decimalLongitude": null,
+          "typeStatus": null,
+          "catalogueNumber": null,
+          "identifiedBy": null,
+          "taxonRank": "species",
+          "country": null,
+          "locality": null,
+          "basisOfRecord": null,
+          "higherClassification": null,
+          "dataset": "unite_its",
+          "targetGene": "COI",
+          "domain": "Eukaryota",
+          "kingdom": "Metazoa",
+          "phylum": "Arthropoda",
+          "class": "Insecta",
+          "order": "Hymenoptera",
+          "family": "Formicidae",
+          "genus": "Camponotus",
+          "species": "Camponotus repens",
+          "udbVersion": "test/1",
+          "vsearchVersion": "2.30.4",
+          "runTs": "2026-12-09T00:00:00+00:00",
+          "qcovs": 100,
+          "gapOpenings": 0
+        }
+      }
+    ],
+    "remarks": "1 sequence(s) matched; selected COI by Animalia gene priority. Matches: [f0a0000000000000000000000000f0a0 (COI): Camponotus repens at 100% identity, 100% coverage, from unite_its]"
+  },
+  "diagnostics": {
+    "selectorVersion": "pickBestMatch/2026-12-09",
+    "taxonGroup": "Animalia",
+    "genePriority": [
+      "COI",
+      "CytB",
+      "LSU_rRNA_16S_mitochondrial",
+      "SSU_rRNA_12S_mitochondrial",
+      "SSU_rRNA_18S_eukaryotic"
+    ],
+    "selectedSequenceID": "f0a0000000000000000000000000f0a0",
+    "selectedTargetGene": "COI",
+    "demotedTo": null,
+    "perSequence": [
+      {
+        "nucleotideSequenceID": "f0a0000000000000000000000000f0a0",
+        "targetGene": "COI",
+        "scientificName": "Camponotus repens",
+        "taxonRank": "species",
+        "identity": 100,
+        "qcov": 100,
+        "dataset": "unite_its",
+        "hitCount": 1,
+        "tiedReferenceCount": null,
+        "cappedFrom": null
+      }
+    ]
+  }
+}

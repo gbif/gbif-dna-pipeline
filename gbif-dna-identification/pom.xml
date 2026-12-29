@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.gbif.dna</groupId>
+    <artifactId>gbif-dna-pipeline</artifactId>
+    <version>1.4-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>gbif-dna-identification</artifactId>
+
+  <name>GBIF DNA Pipelines :: Identification</name>
+  <description>Library that turns a sequence's vsearch hits into a taxonomic identification; for gbif-dna-ws, for the Spark selection step, and, via gbif-dna-identification-js, for Node callers</description>
+
+  <dependencies>
+    <!--
+      Rank, for the eight ranks rankOrder names. Deliberate: a private enum would remove
+      the dependency, but name-parser-api declares only jsr305 at compile scope, and a
+      caller gets the enum GBIF already speaks. Two small jars on a Spark executor
+      classpath, no version-conflict surface.
+
+      Nothing else at compile scope, on purpose. This jar is meant to be dropped onto a
+      Spark executor classpath at submit time (spec.deps.packages), so every transitive
+      dependency is a chance to clash with Spark's own. In particular there is no Jackson
+      databind here: the policy is built in Java rather than parsed from JSON, which is why
+      gbif-dna-spark-hbase can pin jackson 2.15.2 for Spark without this library caring.
+    -->
+    <dependency>
+      <groupId>org.gbif</groupId>
+      <artifactId>name-parser-api</artifactId>
+      <version>${name-parser.version}</version>
+    </dependency>
+
+    <!--
+      Annotations only, and provided, which is not the same thing as "no Jackson".
+
+      The records carry the wire contract shared with gbif-dna-identification-js:
+      @JsonProperty("class") because class is a Java keyword, Hit's qcovs/gapOpenings
+      accessors bridging the hits table's vsearch userfield names to blast6out's, and
+      @JsonPropertyOrder fixing the key order the cross-language parity test compares.
+      Stripping those would silently change the JSON, so they stay.
+
+      provided, because they are needed to compile and never at runtime here: nothing in
+      this library reflects on them, and a JVM ignores an annotation whose type is absent.
+      So this puts no jackson-annotations version on a Spark executor classpath, where it
+      could skew against Spark's own databind. A caller that serialises these records
+      already has Jackson: gbif-dna-ws via Spring Boot, the vector generator at test
+      scope here.
+    -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-annotations</artifactId>
+      <version>${jackson.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!--
+      Test scope only. The records' wire shape is part of the contract with the JavaScript,
+      so the tests serialise them and compare trees; the vector generator does the same.
+      Nothing in src/main touches it.
+    -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+      </plugin>
+    </plugins>
+  </build>
+
+</project>

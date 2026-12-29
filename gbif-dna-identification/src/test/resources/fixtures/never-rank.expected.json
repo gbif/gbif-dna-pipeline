@@ -1,0 +1,101 @@
+{
+  "gbifID": "9900000003",
+  "classification": {
+    "scientificName": "Camponotus",
+    "taxonRank": "genus",
+    "domain": "Eukaryota",
+    "kingdom": "Animalia",
+    "phylum": "Arthropoda",
+    "class": "Insecta",
+    "order": "Hymenoptera",
+    "family": "Formicidae",
+    "genus": "Camponotus",
+    "basedOn": [
+      {
+        "dataset": "pr2_18s",
+        "shortName": "pr2",
+        "version": "5.1.0",
+        "targetGene": "SSU_rRNA_18S_eukaryotic",
+        "taxonomicScope": "Protists and algae (18S rRNA)",
+        "citation": "Guillou L et al. (2013) The Protist Ribosomal Reference database (PR2): a catalogue of unicellular eukaryote Small Sub-Unit rRNA sequences. Nucleic Acids Res. 41(D1):D597-D604. https://pr2-database.org",
+        "hit": {
+          "nucleotideSequenceID": "e1800000000000000000000000000e18",
+          "hitRank": 1,
+          "target": "ACC1rep|ACC1rep|Camponotus_repens",
+          "identity": 99.5,
+          "alnLen": 600,
+          "mismatches": 3,
+          "gapOpens": 0,
+          "qcov": 100,
+          "tcov": 95,
+          "qilo": 1,
+          "qihi": 600,
+          "tilo": 1,
+          "tihi": 600,
+          "refId": "ACC1rep",
+          "accessionNumber": "ACC1rep",
+          "scientificName": "Camponotus repens",
+          "decimalLatitude": null,
+          "decimalLongitude": null,
+          "typeStatus": null,
+          "catalogueNumber": null,
+          "identifiedBy": null,
+          "taxonRank": "species",
+          "country": null,
+          "locality": null,
+          "basisOfRecord": null,
+          "higherClassification": null,
+          "dataset": "pr2_18s",
+          "targetGene": "SSU_rRNA_18S_eukaryotic",
+          "domain": "Eukaryota",
+          "kingdom": "Animalia",
+          "phylum": "Arthropoda",
+          "class": "Insecta",
+          "order": "Hymenoptera",
+          "family": "Formicidae",
+          "genus": "Camponotus",
+          "species": "Camponotus repens",
+          "udbVersion": "test/1",
+          "vsearchVersion": "2.30.4",
+          "runTs": "2026-12-09T00:00:00+00:00",
+          "qcovs": 100,
+          "gapOpenings": 0
+        }
+      }
+    ],
+    "remarks": "1 sequence(s) matched; selected SSU_rRNA_18S_eukaryotic by Animalia gene priority. 1 of 1 was capped at the deepest rank its marker is allowed to assert. Matches: [e1800000000000000000000000000e18 (SSU_rRNA_18S_eukaryotic): Camponotus at 99.5% identity, 100% coverage, from pr2_18s, capped from species Camponotus repens (species is not asserted for SSU_rRNA_18S_eukaryotic)]"
+  },
+  "diagnostics": {
+    "selectorVersion": "pickBestMatch/2026-12-09",
+    "taxonGroup": "Animalia",
+    "genePriority": [
+      "COI",
+      "CytB",
+      "LSU_rRNA_16S_mitochondrial",
+      "SSU_rRNA_12S_mitochondrial",
+      "SSU_rRNA_18S_eukaryotic"
+    ],
+    "selectedSequenceID": "e1800000000000000000000000000e18",
+    "selectedTargetGene": "SSU_rRNA_18S_eukaryotic",
+    "demotedTo": null,
+    "perSequence": [
+      {
+        "nucleotideSequenceID": "e1800000000000000000000000000e18",
+        "targetGene": "SSU_rRNA_18S_eukaryotic",
+        "scientificName": "Camponotus",
+        "taxonRank": "genus",
+        "identity": 99.5,
+        "qcov": 100,
+        "dataset": "pr2_18s",
+        "hitCount": 1,
+        "tiedReferenceCount": null,
+        "cappedFrom": {
+          "rank": "species",
+          "name": "Camponotus repens",
+          "floor": "never",
+          "identity": 99.5
+        }
+      }
+    ]
+  }
+}
